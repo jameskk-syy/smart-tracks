@@ -113,7 +113,7 @@ class ProjectDetailsPage extends StatelessWidget {
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: primaryColor,
-                              padding: const EdgeInsets.symmetric(vertical: 25),
+                              padding: const EdgeInsets.symmetric(vertical: 18),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
@@ -158,7 +158,7 @@ class ProjectDetailsPage extends StatelessWidget {
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: yellowColor,
-                              padding: const EdgeInsets.symmetric(vertical: 25),
+                              padding: const EdgeInsets.symmetric(vertical: 18),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
@@ -234,9 +234,6 @@ class ProjectDetailsPage extends StatelessWidget {
                               ),
                             ),
                           ),
-
-                          const SizedBox(height: 12),
-
                           // List of staff
                           ListView.builder(
                             shrinkWrap: true,

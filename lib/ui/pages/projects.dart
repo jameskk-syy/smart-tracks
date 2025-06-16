@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nusuf/ui/pages/beneficiary_details.dart';
+import 'package:nusuf/ui/pages/project_details.dart';
 import 'package:nusuf/ui/widgets/app_bar.dart';
 
 class ProjectPage extends StatelessWidget {
@@ -224,7 +225,7 @@ class _BeneficiaryCard extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => BeneficiaryDetailPage()),
+          MaterialPageRoute(builder: (context) => ProjectDetailsPage()),
         );
       },
       child: Card(

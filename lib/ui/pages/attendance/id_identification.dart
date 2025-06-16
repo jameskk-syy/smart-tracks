@@ -57,7 +57,7 @@ class _BeneficiaryIdentificationState extends State<BeneficiaryIdentification> {
             // Scrollable Content
             Container(
               width: double.infinity,
-              constraints: BoxConstraints(minHeight: screenHeight * 0.85),
+              constraints: BoxConstraints(minHeight: screenHeight * 0.9),
               decoration: const BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
