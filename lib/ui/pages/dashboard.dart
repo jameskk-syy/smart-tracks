@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:nusuf/ui/pages/home.dart';
+import 'package:nusuf/ui/pages/project_details.dart';
 import 'package:nusuf/ui/widgets/app_bar.dart';
 
 class DashboardPage extends StatefulWidget {
+  const DashboardPage({super.key});
+
   @override
   _DashboardPageState createState() => _DashboardPageState();
 }
@@ -17,8 +20,14 @@ class _DashboardPageState extends State<DashboardPage> {
       beneficiaryCount: 50,
       projectCount: 10,
     ),
-    Center(child: Text('Beneficiaries Page')),
+  //  ProjectDetailsPage(),
     Center(child: Text('Projects Page')),
+    HomePage(
+      username: 'Erick Nansubuga',
+      location: 'Gulu County',
+      beneficiaryCount: 50,
+      projectCount: 10,
+    ),
     Center(child: Text('Settings Page')),
   ];
 

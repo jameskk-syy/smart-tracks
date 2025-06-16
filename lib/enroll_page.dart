@@ -4,6 +4,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'fingerprintService.dart';
 
 class EnrollPage extends StatefulWidget {
+  const EnrollPage({super.key});
+
   @override
   _EnrollPageState createState() => _EnrollPageState();
 }

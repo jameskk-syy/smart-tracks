@@ -1,5 +1,4 @@
 // fingerprintService.dart
-import 'dart:typed_data';
 import 'package:flutter/services.dart';
 
 class FingerprintService {
