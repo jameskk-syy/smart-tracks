@@ -20,8 +20,8 @@ class _DashboardPageState extends State<DashboardPage> {
       beneficiaryCount: 50,
       projectCount: 10,
     ),
-   ProjectDetailsPage(),
-    // Center(child: Text('Projects Page')),
+  //  ProjectDetailsPage(),
+    Center(child: Text('Projects Page')),
     HomePage(
       username: 'Erick Nansubuga',
       location: 'Gulu County',
