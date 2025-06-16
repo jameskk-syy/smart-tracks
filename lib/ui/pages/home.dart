@@ -24,11 +24,13 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final BeneficiaryBloc _beneficiaryBloc = BeneficiaryBloc();
   String _searchQuery = "";
+  int beneficiaryCount = 0;
 
   @override
   void initState() {
     super.initState();
     _beneficiaryBloc.add(BeneficiaryInitialEvent());
+    _beneficiaryBloc.add(BeneficiaryCountEvent());
   }
 
   @override
@@ -42,7 +44,15 @@ class _HomePageState extends State<HomePage> {
         bloc: _beneficiaryBloc,
         listenWhen: (previous, current) => current is BeneficiaryActionState,
         buildWhen: (previous, current) => current is! BeneficiaryActionState,
-        listener: (context, state) {},
+        listener: (context, state) {
+          if (state is BeneficialCountState) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              setState(() {
+                beneficiaryCount = state.response.entity;
+              });
+            });
+          }
+        },
         builder: (context, state) {
           return SafeArea(
             child: SingleChildScrollView(
@@ -65,7 +75,7 @@ class _HomePageState extends State<HomePage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                     Row(
+                      Row(
                         children: [
                           const Icon(Icons.location_on, color: primaryColor),
                           const SizedBox(width: 4),
@@ -92,7 +102,7 @@ class _HomePageState extends State<HomePage> {
                     children: [
                       _StatCard(
                         title: "Beneficiaries",
-                        count: widget.beneficiaryCount,
+                        count: beneficiaryCount,
                         color: primaryColor,
                         icon: Icons.group,
                         icon2: Icons.chevron_right_rounded,
