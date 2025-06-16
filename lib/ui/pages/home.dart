@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
 import 'package:nusuf/ui/pages/beneficiary_details.dart';
-import 'package:nusuf/ui/widgets/app_bar.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   final String username;
   final String location;
   final int beneficiaryCount;
@@ -17,151 +18,202 @@ class HomePage extends StatelessWidget {
   });
 
   @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final BeneficiaryBloc _beneficiaryBloc = BeneficiaryBloc();
+  String _searchQuery = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _beneficiaryBloc.add(BeneficiaryInitialEvent());
+  }
+
+  @override
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFFB40001);
     const yellowColor = Color(0xFFFEC200);
     const searchColor = Color(0xFFF5F5F5);
 
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                "Welcome back",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: primaryColor,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(username, style: const TextStyle(fontSize: 16)),
-              const Divider(
-                color: Colors.grey,
-                thickness: 1,
-                indent: 2,
-                endIndent: 2,
-                height: 12,
-              ),
-              const SizedBox(height: 12),
-              Row(
+      body: BlocConsumer<BeneficiaryBloc, BeneficiaryState>(
+        bloc: _beneficiaryBloc,
+        listenWhen: (previous, current) => current is BeneficiaryActionState,
+        buildWhen: (previous, current) => current is! BeneficiaryActionState,
+        listener: (context, state) {},
+        builder: (context, state) {
+          return SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.location_on, color: primaryColor),
-                  const SizedBox(width: 4),
                   const Text(
-                    "Location:",
+                    "Welcome back",
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    location,
-                    style: const TextStyle(color: Colors.black, fontSize: 14),
-                  ),
-                ],
-              ),
-              const Divider(
-                color: Colors.grey,
-                thickness: 1,
-                indent: 2,
-                endIndent: 2,
-                height: 12,
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  _StatCard(
-                    title: "Beneficiaries",
-                    count: beneficiaryCount,
-                    color: primaryColor,
-                    icon: Icons.group,
-                    icon2: Icons.chevron_right_rounded,
-                  ),
-                  const SizedBox(width: 12),
-                  _StatCard(
-                    title: "Projects",
-                    count: projectCount,
-                    color: yellowColor,
-                    icon: Icons.layers,
-                    icon2: Icons.chevron_right_rounded,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Text(
-                    "Beneficiaries",
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    "VIEW ALL",
-                    style: TextStyle(
                       color: primaryColor,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(widget.username, style: const TextStyle(fontSize: 16)),
+                  const Divider(color: Colors.grey, thickness: 1, height: 12),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                     Row(
+                        children: [
+                          const Icon(Icons.location_on, color: primaryColor),
+                          const SizedBox(width: 4),
+                          Text(
+                            "Location:",
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        "Makerere University",
+                        style: const TextStyle(fontSize: 14),
+                      ),
+                    ],
+                  ),
+                  const Divider(color: Colors.grey, thickness: 1, height: 12),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      _StatCard(
+                        title: "Beneficiaries",
+                        count: widget.beneficiaryCount,
+                        color: primaryColor,
+                        icon: Icons.group,
+                        icon2: Icons.chevron_right_rounded,
+                      ),
+                      const SizedBox(width: 12),
+                      _StatCard(
+                        title: "Projects",
+                        count: widget.projectCount,
+                        color: yellowColor,
+                        icon: Icons.layers,
+                        icon2: Icons.chevron_right_rounded,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: const [
+                      Text(
+                        "Beneficiaries",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        "VIEW ALL",
+                        style: TextStyle(
+                          color: primaryColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.grey.shade300),
+                    ),
+                    child: Column(
+                      children: [
+                        TextField(
+                          onChanged: (value) {
+                            setState(() {
+                              _searchQuery = value.toLowerCase();
+                            });
+                          },
+                          decoration: InputDecoration(
+                            hintText: "Search Beneficiary",
+                            suffixIcon: const Icon(Icons.search),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            filled: true,
+                            fillColor: searchColor,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        BlocBuilder<BeneficiaryBloc, BeneficiaryState>(
+                          bloc: _beneficiaryBloc,
+                          builder: (context, state) {
+                            if (state is BeneficiaryLoading) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
+                            } else if (state is BeneficiaryError) {
+                              return Padding(
+                                padding: const EdgeInsets.all(12),
+                                child: Text(
+                                  state.message,
+                                  style: const TextStyle(color: Colors.red),
+                                ),
+                              );
+                            } else if (state is BeneficiaryLoaded) {
+                              final allBeneficiaries = state.response.entity;
+                              final filtered =
+                                  allBeneficiaries.where((b) {
+                                    final fullName =
+                                        "${b.firstName} ${b.lastName}"
+                                            .toLowerCase();
+                                    final id = b.idNumber?.toLowerCase() ?? '';
+                                    return fullName.contains(_searchQuery) ||
+                                        id.contains(_searchQuery);
+                                  }).toList();
+
+                              if (filtered.isEmpty) {
+                                return const Text("No beneficiaries found.");
+                              }
+                              return ListView.builder(
+                                itemCount: filtered.length,
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                itemBuilder: (context, index) {
+                                  final b = filtered[index];
+                                  return _BeneficiaryCard(
+                                    name: "${b.firstName} ${b.lastName}",
+                                    location: "${b.county}, ${b.district}",
+                                    id: b.idNumber ?? 'N/A',
+                                  );
+                                },
+                              );
+                            } else {
+                              return const SizedBox.shrink();
+                            }
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade300),
-                ),
-                child: Column(
-                  children: [
-                    TextField(
-                      decoration: InputDecoration(
-                        hintText: "Search Beneficiary",
-                        suffixIcon: const Icon(Icons.search),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        filled: true,
-                        fillColor: searchColor,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ListView.builder(
-                      itemCount: 10,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemBuilder: (context, index) {
-                        return const _BeneficiaryCard(
-                          name: "Kevin Ssalongo",
-                          location: "Gulu County, Gulu District",
-                          id: "67524315",
-                        );
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: primaryColor,
-        onPressed: () {
-          print("Add Beneficiary button pressed");
+            ),
+          );
         },
-        icon: const Icon(Icons.add, color: Colors.white),
-        label: const Text(
-          "Add Beneficiary",
-          style: TextStyle(color: Colors.white),
-        ),
       ),
     );
   }
@@ -263,12 +315,12 @@ class _BeneficiaryCard extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(name, style: const TextStyle(fontSize: 16)),
+                      Text(name, style: const TextStyle(fontSize: 14)),
                       const SizedBox(height: 4),
                       Text(
                         "From $location",
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: 10,
                           color: Colors.grey.shade600,
                         ),
                       ),
@@ -276,7 +328,14 @@ class _BeneficiaryCard extends StatelessWidget {
                   ),
                 ],
               ),
-              Text("ID: $id", style: const TextStyle(color: primaryColor)),
+              Text(
+                "ID: $id",
+                style: const TextStyle(
+                  color: primaryColor,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
             ],
           ),
         ),

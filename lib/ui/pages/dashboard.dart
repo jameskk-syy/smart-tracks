@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:nusuf/ui/pages/attendance/facial_attenadnace.dart';
-import 'package:nusuf/ui/pages/attendance/fingerprint_scan.dart';
-import 'package:nusuf/ui/pages/attendance/id_identification.dart';
 import 'package:nusuf/ui/pages/home.dart';
 import 'package:nusuf/ui/pages/projects.dart';
 import 'package:nusuf/ui/widgets/app_bar.dart';
 
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({super.key});
-
   @override
   _DashboardPageState createState() => _DashboardPageState();
 }
@@ -29,8 +24,7 @@ class _DashboardPageState extends State<DashboardPage> {
       location: 'Gulu County',
       beneficiaryCount: 50_000_000,
       projectCount: 23,),
-     BeneficiaryIdentification()
-
+    Center(child: Text('Settings Page')),
   ];
 
   final List<String> _titles = [
