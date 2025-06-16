@@ -10,6 +10,12 @@ class BeneficiaryLoaded extends BeneficiaryState {
   BeneficiaryLoaded({required this.response});
 }
 
+class BeneficialCountState extends BeneficiaryActionState {
+  final VillageCount response;
+
+  BeneficialCountState({required this.response});
+}
+
 class BeneficiaryLoading extends BeneficiaryState {}
 class BeneficiaryError extends BeneficiaryState {
   final String message;
