@@ -1,0 +1,29 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:nusuf/domain/apis/api.dart';
+import 'package:nusuf/domain/responses/beneficiary_all.dart';
+
+
+class BeneficiaryRepository {
+  static Future<BeneficiaryResponse> getBeneficiaryByVillage(String village) async {
+    try {
+      final url = Uri.parse("http://172.16.8.34:3030/api/v1/beneficiary/get-beneficiaries-by-village?village=${village}");
+
+      final response = await http.get(
+        url,
+        headers: {'Content-Type': 'application/json'},
+      );
+
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        print("data: $decoded");
+        return BeneficiaryResponse.fromJson(decoded);
+      } else {
+        throw Exception('Failed to find beneficiary: ${response.statusCode}');
+      }
+    } catch (error) {
+      print("error: $error");
+      throw Exception('Failed to find beneficiary: $error');
+    }
+  }
+}
