@@ -7,6 +7,8 @@ import 'package:nusuf/ui/pages/projects.dart';
 import 'package:nusuf/ui/widgets/app_bar.dart';
 
 class DashboardPage extends StatefulWidget {
+  const DashboardPage({super.key});
+
   @override
   _DashboardPageState createState() => _DashboardPageState();
 }

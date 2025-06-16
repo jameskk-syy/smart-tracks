@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nusuf/ui/pages/success_enroll.dart';
 
 class CaptureImagePage extends StatefulWidget {
-  const CaptureImagePage({Key? key}) : super(key: key);
+  const CaptureImagePage({super.key});
 
   @override
   State<CaptureImagePage> createState() => _CaptureImagePageState();

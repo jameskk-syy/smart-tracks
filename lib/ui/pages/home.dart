@@ -9,12 +9,12 @@ class HomePage extends StatelessWidget {
   final int projectCount;
 
   const HomePage({
-    Key? key,
+    super.key,
     required this.username,
     required this.location,
     required this.beneficiaryCount,
     required this.projectCount,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -175,13 +175,13 @@ class _StatCard extends StatelessWidget {
   final IconData icon2;
 
   const _StatCard({
-    Key? key,
+    super.key,
     required this.title,
     required this.count,
     required this.color,
     required this.icon,
     required this.icon2,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -229,11 +229,11 @@ class _BeneficiaryCard extends StatelessWidget {
   final String id;
 
   const _BeneficiaryCard({
-    Key? key,
+    super.key,
     required this.name,
     required this.location,
     required this.id,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
