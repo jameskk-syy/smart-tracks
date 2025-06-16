@@ -68,31 +68,14 @@ class _LoginPageState extends State<LoginPage> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Image.asset(
-                                    'assets/images/coatarm.png',
-                                    width: 50,
+                                    'assets/images/nusuf.png',
+                                    width: 185,
                                   ),
-                                  const SizedBox(width: 10),
-                                  Container(
-                                    width: 1,
-                                    height: 50,
-                                    color: Color(0xFF2F3891),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Image.asset(
-                                    'assets/images/group.png',
-                                    width: 50,
-                                  ),
+                                  
                                 ],
                               ),
                               const SizedBox(height: 16),
-                              const Text(
-                                'NUSAF 4',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF2F3891),
-                                ),
-                              ),
+                          
                               const Text(
                                 'OFFICE OF THE PRIME MINISTER',
                                 style: TextStyle(

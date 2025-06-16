@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:nusuf/ui/pages/attendance/facial_attenadnace.dart';
+import 'package:nusuf/ui/pages/attendance/fingerprint_scan.dart';
+import 'package:nusuf/ui/pages/attendance/id_identification.dart';
 import 'package:nusuf/ui/pages/home.dart';
+import 'package:nusuf/ui/pages/projects.dart';
 import 'package:nusuf/ui/widgets/app_bar.dart';
 
 class DashboardPage extends StatefulWidget {
@@ -18,8 +22,13 @@ class _DashboardPageState extends State<DashboardPage> {
       projectCount: 10,
     ),
     Center(child: Text('Beneficiaries Page')),
-    Center(child: Text('Projects Page')),
-    Center(child: Text('Settings Page')),
+    ProjectPage(
+      username: 'Erick Nansubuga',
+      location: 'Gulu County',
+      beneficiaryCount: 50_000_000,
+      projectCount: 23,),
+     BeneficiaryIdentification()
+
   ];
 
   final List<String> _titles = [
