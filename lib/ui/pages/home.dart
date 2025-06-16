@@ -23,8 +23,8 @@ class HomePage extends StatelessWidget {
     const searchColor = Color(0xFFF5F5F5);
 
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Padding(
+      body: SafeArea(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,30 +40,24 @@ class HomePage extends StatelessWidget {
               const SizedBox(height: 4),
               Text(username, style: const TextStyle(fontSize: 16)),
               const Divider(
-                color: Colors.grey, // Line color
-                thickness: 1, // Line thickness
-                indent: 2, // Left spacing
-                endIndent: 2, // Right spacing
-                height: 12, // Vertical spacing around the line
+                color: Colors.grey,
+                thickness: 1,
+                indent: 2,
+                endIndent: 2,
+                height: 12,
               ),
-
               const SizedBox(height: 12),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on, color: primaryColor),
-                      const SizedBox(width: 4),
-                      Text(
-                        "Location:",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
+                  const Icon(Icons.location_on, color: primaryColor),
+                  const SizedBox(width: 4),
+                  const Text(
+                    "Location:",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -73,13 +67,12 @@ class HomePage extends StatelessWidget {
                 ],
               ),
               const Divider(
-                color: Colors.grey, // Line color
-                thickness: 1, // Line thickness
-                indent: 2, // Left spacing
-                endIndent: 2, // Right spacing
-                height: 12, // Vertical spacing around the line
+                color: Colors.grey,
+                thickness: 1,
+                indent: 2,
+                endIndent: 2,
+                height: 12,
               ),
-
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -100,7 +93,6 @@ class HomePage extends StatelessWidget {
                   ),
                 ],
               ),
-
               const SizedBox(height: 20),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -119,14 +111,11 @@ class HomePage extends StatelessWidget {
                   ),
                 ],
               ),
-
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: primaryColor.withOpacity(
-                    0.1,
-                  ), // Change this to any background you want
+                  color: primaryColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.grey.shade300),
                 ),
@@ -144,12 +133,10 @@ class HomePage extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // Make sure this Expanded is not used inside this Column
-                    // Let parent handle scroll behavior
                     ListView.builder(
+                      itemCount: 10,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: 4,
                       itemBuilder: (context, index) {
                         return const _BeneficiaryCard(
                           name: "Kevin Ssalongo",
@@ -254,7 +241,10 @@ class _BeneficiaryCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-       Navigator.push(context, MaterialPageRoute(builder: (context) => BeneficiaryDetailPage()));
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => BeneficiaryDetailPage()),
+        );
       },
       child: Card(
         color: Colors.white,
@@ -268,24 +258,19 @@ class _BeneficiaryCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
+                  Container(width: 3, height: 50, color: primaryColor),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(width: 3, height: 50, color: primaryColor),
-                      SizedBox(width: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name, style: const TextStyle(fontSize: 16)),
-                          const SizedBox(height: 4),
-                          Text(
-                            "From $location",
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey.shade600,
-                            ),
-                          ),
-                        ],
+                      Text(name, style: const TextStyle(fontSize: 16)),
+                      const SizedBox(height: 4),
+                      Text(
+                        "From $location",
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
                       ),
                     ],
                   ),

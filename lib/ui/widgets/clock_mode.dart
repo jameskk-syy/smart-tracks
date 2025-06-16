@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:nusuf/ui/pages/attendance/facial_attenadnace.dart';
+import 'package:nusuf/ui/pages/attendance/fingerprint_scan.dart';
+import 'package:nusuf/ui/pages/attendance/id_identification.dart';
 
 
 class ClockInOutOptions extends StatelessWidget {
@@ -15,25 +18,26 @@ class ClockInOutOptions extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           const Text(
             'Select Mode of Clocking In/Out',
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: iconColor,
+              color: Colors.black,
               fontSize: 16,
             ),
           ),
           const SizedBox(height: 24),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               _ModeOption(
                 icon: Icons.fingerprint,
                 label: 'Beneficiary\nFingerPrint\nScan',
                 onTap: () {
-                  Navigator.pop(context);
+                 Navigator.push(context, MaterialPageRoute(builder: (context) => const FingerPrintAttendance()));
                   // Add navigation or logic here
                 },
               ),
@@ -41,16 +45,14 @@ class ClockInOutOptions extends StatelessWidget {
                 icon: Icons.face,
                 label: 'Beneficiary\nFacial ID\nScan',
                 onTap: () {
-                  Navigator.pop(context);
-                  // Add navigation or logic here
+                 Navigator.push(context, MaterialPageRoute(builder: (context) => const FacialAttendance()));
                 },
               ),
               _ModeOption(
                 icon: Icons.credit_card,
                 label: 'Beneficiary\nID Number\nSearch',
                 onTap: () {
-                  Navigator.pop(context);
-                  // Add navigation or logic here
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => const BeneficiaryIdentification()));
                 },
               ),
             ],
@@ -79,16 +81,19 @@ class _ModeOption extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-      child: Column(
-        children: [
-          Icon(icon, color: iconColor, size: 48),
-          const SizedBox(height: 8),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: iconColor, fontSize: 13),
-          ),
-        ],
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal:20, vertical: 0),
+        child: Column(
+          children: [
+            Icon(icon, color: iconColor, size: 48),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.black, fontSize: 13),
+            ),
+          ],
+        ),
       ),
     );
   }
