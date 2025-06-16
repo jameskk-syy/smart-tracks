@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nusuf/ui/pages/facial_enroll.dart';
 
 class EnrollBeneficiaryPage extends StatefulWidget {
-  const EnrollBeneficiaryPage({Key? key}) : super(key: key);
+  const EnrollBeneficiaryPage({super.key});
 
   @override
   State<EnrollBeneficiaryPage> createState() => _EnrollBeneficiaryPageState();

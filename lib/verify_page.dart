@@ -4,6 +4,8 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'fingerprintService.dart';
 
 class VerifyPage extends StatefulWidget {
+  const VerifyPage({super.key});
+
   @override
   _VerifyPageState createState() => _VerifyPageState();
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nusuf/ui/pages/edit_beneficiary.dart';
 
 class BeneficiaryDetailPage extends StatelessWidget {
-  const BeneficiaryDetailPage({Key? key}) : super(key: key);
+  const BeneficiaryDetailPage({super.key});
 
   @override
   Widget build(BuildContext context) {

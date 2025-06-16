@@ -3,6 +3,8 @@ import 'package:nusuf/ui/pages/login.dart';
 
 
 class Splash extends StatefulWidget {
+  const Splash({super.key});
+
   @override
   _SplashState createState() => _SplashState();
 }

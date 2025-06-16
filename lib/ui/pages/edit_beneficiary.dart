@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nusuf/ui/pages/finger_enroll.dart';
 
 class EditBeneficiaryPage extends StatefulWidget {
-  const EditBeneficiaryPage({Key? key}) : super(key: key);
+  const EditBeneficiaryPage({super.key});
 
   @override
   State<EditBeneficiaryPage> createState() => _EditBeneficiaryPageState();
