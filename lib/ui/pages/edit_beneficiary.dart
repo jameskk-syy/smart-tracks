@@ -176,9 +176,9 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: () {
-                        if (_formKey.currentState!.validate()) {
+                        // if (_formKey.currentState!.validate()) {
                           Navigator.push(context, MaterialPageRoute(builder: (context2) => const EnrollBeneficiaryPage()));
-                        }
+                        // }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: redColor,
@@ -221,11 +221,11 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
             vertical: 14,
           ),
         ),
-        validator:
-            (value) =>
-                value == null || value.isEmpty
-                    ? 'This field is required'
-                    : null,
+        // validator:
+        //     (value) =>
+        //         value == null || value.isEmpty
+        //             ? 'This field is required'
+        //             : null,
       ),
     );
   }
