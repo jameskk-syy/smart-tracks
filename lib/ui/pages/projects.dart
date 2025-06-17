@@ -52,16 +52,21 @@ class ProjectPage extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Icon(Icons.location_on, color: primaryColor),
-                  const SizedBox(width: 4),
-                  const Text(
-                    "Location:",
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                    ),
+                  Row(
+                    children: [
+                      const Icon(Icons.location_on, color: primaryColor),
+                      const SizedBox(width: 4),
+                      const Text(
+                        "Location:",
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(width: 6),
                   Text(

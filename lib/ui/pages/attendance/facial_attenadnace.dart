@@ -1,6 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:nusuf/ui/pages/facial_enroll.dart';
-import 'package:nusuf/ui/pages/success_enroll.dart';
+import 'package:image_picker/image_picker.dart';
 
 class FacialAttendance extends StatefulWidget {
   const FacialAttendance({Key? key}) : super(key: key);
@@ -10,6 +10,19 @@ class FacialAttendance extends StatefulWidget {
 }
 
 class _FacialAttendanceState extends State<FacialAttendance> {
+  File? _capturedImage;
+
+  Future<void> _captureImage() async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.camera);
+
+    if (pickedFile != null) {
+      setState(() {
+        _capturedImage = File(pickedFile.path);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const redColor = Color(0xFFB40001);
@@ -62,11 +75,16 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Face/Image Placeholder
-                    Image.asset(
-                      'assets/images/face.png', // Your image asset
-                      height: 120,
-                    ),
+                    // Face/Image Placeholder or Captured Image
+                    _capturedImage == null
+                        ? Image.asset(
+                            'assets/images/face.png',
+                            height: 120,
+                          )
+                        : Image.file(
+                            _capturedImage!,
+                            height: 120,
+                          ),
                     const SizedBox(height: 32),
 
                     // Title
@@ -88,36 +106,31 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                     ),
                     const SizedBox(height: 48),
 
+                    // Capture (Clock In/Out) Button
                     ElevatedButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const CaptureImagePage(),
-                            ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: redColor,
-                          minimumSize: const Size.fromHeight(48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: const [
-                            Text("Clock In/Out", style: TextStyle(color: yellowColor)),
-                            Icon(
-                              Icons.arrow_forward_ios_outlined,
-                              color: yellowColor,
-                            ),
-                          ],
+                      onPressed: _captureImage,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: redColor,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(6),
                         ),
                       ),
-                      const SizedBox(height: 12),
-
-                    // Complete Registration Button
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: const [
+                          Text(
+                            "Clock In/Out",
+                            style: TextStyle(color: yellowColor),
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios_outlined,
+                            color: yellowColor,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                   ],
                 ),
               ),

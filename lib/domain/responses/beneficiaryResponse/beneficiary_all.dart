@@ -1,7 +1,7 @@
  import 'package:nusuf/data/models/beneficiary.dart';
 class BeneficiaryResponse {
   final String message;
-  final List<Beneficiary> entity; // <- strongly typed list
+  final List<Beneficiary> entity; 
   final int statusCode;
 
   BeneficiaryResponse({
@@ -10,7 +10,6 @@ class BeneficiaryResponse {
     required this.statusCode,
   });
 
-  // ✅ Place the factory constructor here
   factory BeneficiaryResponse.fromJson(Map<String, dynamic> json) {
     var list = json['entity'] as List;
     List<Beneficiary> beneficiaries = list.map((i) => Beneficiary.fromJson(i)).toList();

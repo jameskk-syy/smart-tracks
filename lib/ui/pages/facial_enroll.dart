@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:nusuf/ui/pages/success_enroll.dart';
 
 class CaptureImagePage extends StatefulWidget {
@@ -9,6 +11,19 @@ class CaptureImagePage extends StatefulWidget {
 }
 
 class _CaptureImagePageState extends State<CaptureImagePage> {
+  File? _capturedImage;
+
+  Future<void> _captureImage() async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.camera);
+
+    if (pickedFile != null) {
+      setState(() {
+        _capturedImage = File(pickedFile.path);
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const redColor = Color(0xFFB40001);
@@ -61,14 +76,18 @@ class _CaptureImagePageState extends State<CaptureImagePage> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    // Face/Image Placeholder
-                    Image.asset(
-                      'assets/images/imagepic.png', // Your image asset
-                      height: 120,
-                    ),
+                    // Show captured image or default image
+                    _capturedImage == null
+                        ? Image.asset(
+                            'assets/images/imagepic.png',
+                            height: 120,
+                          )
+                        : Image.file(
+                            _capturedImage!,
+                            height: 120,
+                          ),
                     const SizedBox(height: 32),
 
-                    // Title
                     const Text(
                       "Image Capture",
                       style: TextStyle(
@@ -79,7 +98,6 @@ class _CaptureImagePageState extends State<CaptureImagePage> {
                     ),
                     const SizedBox(height: 8),
 
-                    // Subtitle
                     const Text(
                       "Capture Beneficiary Photo/Image\nto Complete Registration",
                       textAlign: TextAlign.center,
@@ -89,9 +107,7 @@ class _CaptureImagePageState extends State<CaptureImagePage> {
 
                     // Capture Button
                     ElevatedButton(
-                      onPressed: () {
-                        // TODO: Implement capture logic
-                      },
+                      onPressed: _captureImage,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: redColor,
                         minimumSize: const Size.fromHeight(48),

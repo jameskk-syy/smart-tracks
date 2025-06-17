@@ -6,15 +6,13 @@ import 'package:nusuf/ui/pages/beneficiary_details.dart';
 class HomePage extends StatefulWidget {
   final String username;
   final String location;
-  final int beneficiaryCount;
   final int projectCount;
 
   const HomePage({
     super.key,
     required this.username,
     required this.location,
-    required this.beneficiaryCount,
-    required this.projectCount,
+    required this.projectCount, required int beneficiaryCount,
   });
 
   @override
@@ -24,13 +22,11 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final BeneficiaryBloc _beneficiaryBloc = BeneficiaryBloc();
   String _searchQuery = "";
-  int beneficiaryCount = 0;
 
   @override
   void initState() {
     super.initState();
-    _beneficiaryBloc.add(BeneficiaryInitialEvent());
-    _beneficiaryBloc.add(BeneficiaryCountEvent());
+    _beneficiaryBloc.add(LoadBeneficiaryData());
   }
 
   @override
@@ -40,19 +36,8 @@ class _HomePageState extends State<HomePage> {
     const searchColor = Color(0xFFF5F5F5);
 
     return Scaffold(
-      body: BlocConsumer<BeneficiaryBloc, BeneficiaryState>(
+      body: BlocBuilder<BeneficiaryBloc, BeneficiaryState>(
         bloc: _beneficiaryBloc,
-        listenWhen: (previous, current) => current is BeneficiaryActionState,
-        buildWhen: (previous, current) => current is! BeneficiaryActionState,
-        listener: (context, state) {
-          if (state is BeneficialCountState) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              setState(() {
-                beneficiaryCount = state.response.entity;
-              });
-            });
-          }
-        },
         builder: (context, state) {
           return SafeArea(
             child: SingleChildScrollView(
@@ -79,7 +64,7 @@ class _HomePageState extends State<HomePage> {
                         children: [
                           const Icon(Icons.location_on, color: primaryColor),
                           const SizedBox(width: 4),
-                          Text(
+                          const Text(
                             "Location:",
                             style: TextStyle(
                               fontSize: 14,
@@ -91,22 +76,33 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        "Makerere University",
+                        widget.location,
                         style: const TextStyle(fontSize: 14),
                       ),
                     ],
                   ),
                   const Divider(color: Colors.grey, thickness: 1, height: 12),
                   const SizedBox(height: 16),
+
+                  /// Stats Row
                   Row(
                     children: [
-                      _StatCard(
-                        title: "Beneficiaries",
-                        count: beneficiaryCount,
-                        color: primaryColor,
-                        icon: Icons.group,
-                        icon2: Icons.chevron_right_rounded,
-                      ),
+                      if (state is BeneficiaryLoaded)
+                        _StatCard(
+                          title: "Beneficiaries",
+                          count: state.count.entity,
+                          color: primaryColor,
+                          icon: Icons.group,
+                          icon2: Icons.chevron_right_rounded,
+                        )
+                      else
+                        _StatCard(
+                          title: "Beneficiaries",
+                          count: 0,
+                          color: primaryColor,
+                          icon: Icons.group,
+                          icon2: Icons.chevron_right_rounded,
+                        ),
                       const SizedBox(width: 12),
                       _StatCard(
                         title: "Projects",
@@ -118,6 +114,8 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                   const SizedBox(height: 20),
+
+                  /// Beneficiaries Header
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: const [
@@ -139,6 +137,8 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                   const SizedBox(height: 12),
+
+                  /// Search Box & List
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -165,39 +165,37 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        BlocBuilder<BeneficiaryBloc, BeneficiaryState>(
-                          bloc: _beneficiaryBloc,
-                          builder: (context, state) {
-                            if (state is BeneficiaryLoading) {
-                              return const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.all(12),
-                                  child: CircularProgressIndicator(),
-                                ),
-                              );
-                            } else if (state is BeneficiaryError) {
-                              return Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Text(
-                                  state.message,
-                                  style: const TextStyle(color: Colors.red),
-                                ),
-                              );
-                            } else if (state is BeneficiaryLoaded) {
+                        if (state is BeneficiaryLoading)
+                          const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(12),
+                              child: CircularProgressIndicator(),
+                            ),
+                          )
+                        else if (state is BeneficiaryError)
+                          Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text(
+                              state.message,
+                              style: const TextStyle(color: Colors.red),
+                            ),
+                          )
+                        else if (state is BeneficiaryLoaded)
+                          Builder(
+                            builder: (context) {
                               final allBeneficiaries = state.response.entity;
-                              final filtered =
-                                  allBeneficiaries.where((b) {
-                                    final fullName =
-                                        "${b.firstName} ${b.lastName}"
-                                            .toLowerCase();
-                                    final id = b.idNumber?.toLowerCase() ?? '';
-                                    return fullName.contains(_searchQuery) ||
-                                        id.contains(_searchQuery);
-                                  }).toList();
+                              final filtered = allBeneficiaries.where((b) {
+                                final fullName =
+                                    "${b.firstName} ${b.lastName}".toLowerCase();
+                                final id = b.idNumber?.toLowerCase() ?? '';
+                                return fullName.contains(_searchQuery) ||
+                                    id.contains(_searchQuery);
+                              }).toList();
 
                               if (filtered.isEmpty) {
                                 return const Text("No beneficiaries found.");
                               }
+
                               return ListView.builder(
                                 itemCount: filtered.length,
                                 shrinkWrap: true,
@@ -211,11 +209,8 @@ class _HomePageState extends State<HomePage> {
                                   );
                                 },
                               );
-                            } else {
-                              return const SizedBox.shrink();
-                            }
-                          },
-                        ),
+                            },
+                          ),
                       ],
                     ),
                   ),
@@ -305,7 +300,7 @@ class _BeneficiaryCard extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => BeneficiaryDetailPage()),
+          MaterialPageRoute(builder: (context) => BeneficiaryDetailPage(id)),
         );
       },
       child: Card(

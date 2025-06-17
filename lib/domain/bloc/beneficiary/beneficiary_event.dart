@@ -4,3 +4,9 @@ part of 'beneficiary_bloc.dart';
 abstract class BeneficiaryEvent {}
 final  class BeneficiaryInitialEvent  extends BeneficiaryEvent{}
 final  class BeneficiaryCountEvent extends BeneficiaryEvent{}
+class LoadBeneficiaryData extends BeneficiaryEvent {}
+class LoadSingleBeneficiary extends BeneficiaryEvent {
+  final String id;
+  LoadSingleBeneficiary(this.id);
+}
+

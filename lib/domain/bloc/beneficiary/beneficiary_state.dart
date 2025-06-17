@@ -6,8 +6,12 @@ abstract class BeneficiaryState {}
 class BeneficiaryInitial extends BeneficiaryState {}
 class BeneficiaryLoaded extends BeneficiaryState {
   final BeneficiaryResponse response;
+  final VillageCount count;
 
-  BeneficiaryLoaded({required this.response});
+  BeneficiaryLoaded({
+    required this.response,
+    required this.count,
+  });
 }
 
 class BeneficialCountState extends BeneficiaryActionState {
@@ -24,3 +28,9 @@ class BeneficiaryError extends BeneficiaryState {
 }
 class BeneficiaryActionState extends BeneficiaryState {
 }
+class SingleBeneficiaryLoaded extends BeneficiaryState {
+  final BeneficiarySingleResponse response;
+
+  SingleBeneficiaryLoaded(this.response);
+}
+

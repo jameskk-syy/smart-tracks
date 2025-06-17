@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:nusuf/ui/pages/home.dart';
 import 'package:nusuf/ui/pages/projects.dart';
+import 'package:nusuf/ui/pages/settings.dart';
 import 'package:nusuf/ui/widgets/app_bar.dart';
+import 'package:nusuf/ui/widgets/customdrawer.dart';
 
 class DashboardPage extends StatefulWidget {
   @override
@@ -10,33 +12,53 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   int _selectedIndex = 0;
+  Widget _currentPage = const SizedBox(); // default fallback
 
-  final List<Widget> _pages = [
+  final List<Widget> _bottomPages = [
     HomePage(
       username: 'Erick Nansubuga',
       location: 'Gulu County',
       beneficiaryCount: 50,
       projectCount: 10,
     ),
-    Center(child: Text('Beneficiaries Page')),
+    const Center(child: Text('Beneficiaries Page')),
     ProjectPage(
       username: 'Erick Nansubuga',
       location: 'Gulu County',
-      beneficiaryCount: 50_000_000,
-      projectCount: 23,),
-    Center(child: Text('Settings Page')),
+      beneficiaryCount: 50000000,
+      projectCount: 23,
+    ),
+   SettingsPage(),
   ];
 
-  final List<String> _titles = [
-    'Dashboard',
-    'Beneficiaries',
-    'Projects',
-    'Settings',
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _currentPage = _bottomPages[_selectedIndex];
+  }
 
-  void _onTap(int index) {
+  void _onBottomTap(int index) {
     setState(() {
       _selectedIndex = index;
+      _currentPage = _bottomPages[index];
+    });
+  }
+
+  void _onDrawerIndexTap(int index) {
+    Navigator.pop(context);
+    if (index >= 0 && index < _bottomPages.length) {
+      setState(() {
+        _selectedIndex = index;
+        _currentPage = _bottomPages[index];
+      });
+    }
+  }
+
+  void _onDrawerCustomPage(Widget page) {
+    Navigator.pop(context);
+    setState(() {
+      _selectedIndex = -1; // deselect BottomNav
+      _currentPage = page;
     });
   }
 
@@ -44,10 +66,14 @@ class _DashboardPageState extends State<DashboardPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const CustomAppBar(),
-      body: _pages[_selectedIndex],
+      drawer: CustomDrawer(
+        onItemTap: _onDrawerIndexTap,
+        onPageTap: _onDrawerCustomPage,
+      ),
+      body: _currentPage,
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onTap,
+        currentIndex: _selectedIndex < 0 ? 0 : _selectedIndex,
+        onTap: _onBottomTap,
         selectedItemColor: Colors.red,
         unselectedItemColor: Colors.black54,
         type: BottomNavigationBarType.fixed,
@@ -69,20 +95,6 @@ class _DashboardPageState extends State<DashboardPage> {
             label: 'Settings',
           ),
         ],
-      ),
-    );
-  }
-}
-
-class DashboardWelcomeWidget extends StatelessWidget {
-  const DashboardWelcomeWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        'Welcome to Dashboard',
-        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
       ),
     );
   }
