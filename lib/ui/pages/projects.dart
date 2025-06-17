@@ -89,7 +89,7 @@ class ProjectPage extends StatelessWidget {
                     title: "Total Funds",
                     count: beneficiaryCount,
                     color: primaryColor,
-                    title2: 'UGHS',
+                    title2: 'Allocated',
                   ),
                   const SizedBox(width: 12),
                   _StatCard(
@@ -179,11 +179,14 @@ class _StatCard extends StatelessWidget {
                 title,
                 style: const TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w200,
                   color: Colors.white,
                 ),
               ),
-              Text(title2, style: const TextStyle(color: Colors.white)),
+              Text(
+                title2 == "Allocated" ? "UGHS" : title2,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
             ],
           ),
           const SizedBox(height: 4),
@@ -194,13 +197,13 @@ class _StatCard extends StatelessWidget {
                 title2,
                 style: const TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w200,
                   color: Colors.white,
                 ),
               ),
               Text(
                 count.toString(),
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -245,7 +248,7 @@ class _BeneficiaryCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(width: 3, height: 50, color: primaryColor),
+                  Container(width: 3, height: 50, color: Color(0xFFFEC200)),
                   const SizedBox(width: 8),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,20 +274,15 @@ class _BeneficiaryCard extends StatelessWidget {
                   Text(
                     "30",
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
                       color: primaryColor.withOpacity(0.8),
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    "Project",
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                   const SizedBox(height: 4),
-                   Text(
-                    "Beneficiaries",
-                    style: const TextStyle(fontSize: 12),
-                  ),
+                  Text("Project", style: const TextStyle(fontSize: 12)),
+                  const SizedBox(height: 4),
+                  Text("Beneficiaries", style: const TextStyle(fontSize: 12)),
                 ],
               ),
             ],
