@@ -18,6 +18,7 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
   @override
   void initState() {
     super.initState();
+    print("id number ${widget.idNumber}");
     _beneficiaryBloc.add(LoadSingleBeneficiary(widget.idNumber));
   }
 
@@ -85,7 +86,6 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
 
                       if (state is SingleBeneficiaryLoaded) {
                         final data = state.response.entity;
-
                         return SingleChildScrollView(
                           child: Column(
                             children: [
@@ -130,7 +130,7 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                                   children: [
                                     _infoRowWithDivider("First Name", data.firstName, cardBorderColor),
                                     _infoRowWithDivider("Last Name", data.lastName, cardBorderColor),
-                                    _infoRowWithDivider("Date Of Birth", data.dateOfBirth ?? "-", cardBorderColor),
+                                    _infoRowWithDivider("Date Of Birth", data.dateOfBirth.toString() ?? "-", cardBorderColor),
                                     _infoRowWithDivider("ID Card Number", data.idNumber ?? "-", cardBorderColor),
                                     _infoRow("NIN Number", data.ninNumber ?? "-"),
                                   ],
@@ -161,7 +161,7 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => const EditBeneficiaryPage(),
+                                      builder: (context) => EditBeneficiaryPage(data:data),
                                     ),
                                   );
                                 },

@@ -53,7 +53,7 @@ class AttendanceList extends StatelessWidget {
                         ],
                       ),
                       SizedBox(width: 6),
-                      Text("Gulu County", style: TextStyle(fontSize: 14)),
+                      Text("Makerere University", style: TextStyle(fontSize: 14)),
                     ],
                   ),
                   const Divider(color: Colors.grey, thickness: 1, height: 12),

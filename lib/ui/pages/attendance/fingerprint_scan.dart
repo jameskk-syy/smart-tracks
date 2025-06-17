@@ -104,12 +104,7 @@ class _FingerPrintAttendanceState extends State<FingerPrintAttendance> {
                       // Next Button
                       ElevatedButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const CaptureImagePage(),
-                            ),
-                          );
+                          
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: redColor,

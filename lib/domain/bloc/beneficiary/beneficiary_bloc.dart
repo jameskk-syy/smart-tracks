@@ -14,27 +14,63 @@ part 'beneficiary_state.dart';
 class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
   BeneficiaryBloc() : super(BeneficiaryInitial()) {
     on<LoadBeneficiaryData>(_loadData);
-     on<LoadSingleBeneficiary>(_loadSingle);
+    on<LoadSingleBeneficiary>(_loadSingle);
+    on<SubmitBeneficiaryData>(_submitBeneficiaryData);
   }
 
-  Future<void> _loadData(LoadBeneficiaryData event, Emitter<BeneficiaryState> emit) async {
+  Future<void> _loadData(
+    LoadBeneficiaryData event,
+    Emitter<BeneficiaryState> emit,
+  ) async {
     emit(BeneficiaryLoading());
     try {
-      final response = await BeneficiaryRepository.getBeneficiaryByVillage("Bulindo");
-      final count = await BeneficiaryRepository.getBeneficiaryCount("Makerere University");
+      final response = await BeneficiaryRepository.getBeneficiaryByVillage(
+        "Bulindo",
+      );
+      final count = await BeneficiaryRepository.getBeneficiaryCount(
+        "Makerere University",
+      );
 
       emit(BeneficiaryLoaded(response: response, count: count));
     } catch (e) {
       emit(BeneficiaryError("Failed to load beneficiary data"));
     }
   }
-  Future<void> _loadSingle(LoadSingleBeneficiary event, Emitter<BeneficiaryState> emit) async {
-  emit(BeneficiaryLoading());
-  try {
-    final response = await BeneficiaryRepository.getBeneficiaryById(event.id);
-    emit(SingleBeneficiaryLoaded(response));
-  } catch (e) {
-    emit(BeneficiaryError("Failed to load single beneficiary"));
+
+  Future<void> _loadSingle(
+    LoadSingleBeneficiary event,
+    Emitter<BeneficiaryState> emit,
+  ) async {
+    emit(BeneficiaryLoading());
+    try {
+      BeneficiarySingleResponse response = await BeneficiaryRepository.getBeneficiaryById(event.id);
+        emit(SingleBeneficiaryLoaded(response));
+       
+    } catch (e) {
+      emit(BeneficiaryError("Failed to load single beneficiary"));
+    }
   }
-}
+
+  Future<void> _submitBeneficiaryData(
+    SubmitBeneficiaryData event,
+    Emitter<BeneficiaryState> emit,
+  ) async {
+    emit(BeneficiaryLoading());
+    try {
+      await BeneficiaryRepository.submitBeneficiaryData(
+        bioData: event.bioData,
+        geoLocation: event.geoLocation,
+        imageData: event.imageData,
+        phoneNumber: event.phoneNumber,
+        ninNumber: event.ninNumber,
+        id: event.id,
+        bodyStatus: event.bodyStatus,
+        houseHoldCount: event.houseHoldCount,
+        householdAgeGroup: event.householdAgeGroup,
+      );
+      emit(BeneficiarySubmissionSuccess());
+    } catch (e) {
+      emit(BeneficiarySubmissionFailure("Failed to submit beneficiary data"));
+    }
+  }
 }
