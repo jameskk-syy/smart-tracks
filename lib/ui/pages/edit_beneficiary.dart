@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:nusuf/data/models/beneficiarydata.dart';
 import 'package:nusuf/ui/pages/finger_enroll.dart';
 
 class EditBeneficiaryPage extends StatefulWidget {
-  const EditBeneficiaryPage({super.key});
+  final BeneficiaryEntity data;
+  const EditBeneficiaryPage({super.key, required this.data});
 
   @override
   State<EditBeneficiaryPage> createState() => _EditBeneficiaryPageState();
@@ -19,12 +22,56 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
   final TextEditingController longitudeController = TextEditingController();
   final TextEditingController latitudeController = TextEditingController();
 
+  bool locationPicked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchLocation();
+  }
+
+  Future<void> _fetchLocation() async {
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        print('Location services are disabled.');
+        return;
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          print('Location permissions are denied');
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        print('Location permissions are permanently denied');
+        return;
+      }
+
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      print('Latitude: ${position.latitude}, Longitude: ${position.longitude}');
+
+      setState(() {
+        latitudeController.text = position.latitude.toString();
+        longitudeController.text = position.longitude.toString();
+      });
+    } catch (e) {
+      print('Error getting location: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const redColor = Color(0xFFB40001);
     const yellowColor = Color(0xFFFFC107);
     final cardBorderColor = redColor.withOpacity(0.3);
-    final cardBackgroundColor = redColor.withOpacity(0.1);
 
     return Scaffold(
       backgroundColor: redColor,
@@ -64,7 +111,6 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
               ),
             ),
           ),
-
           Expanded(
             child: Container(
               width: double.infinity,
@@ -91,7 +137,6 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                         Icon(Icons.lock, color: redColor.withOpacity(0.8)),
                       ],
                     ),
-
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
@@ -107,25 +152,25 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                         children: [
                           _infoRowWithDivider(
                             "First Name",
-                            "Kevin",
+                            widget.data.firstName,
                             cardBorderColor,
                           ),
                           _infoRowWithDivider(
                             "Last Name",
-                            "Ssalongo",
+                            widget.data.lastName,
                             cardBorderColor,
                           ),
                           _infoRowWithDivider(
                             "Date Of Birth",
-                            "13th May, 1980",
+                            widget.data.dateOfBirth ?? '',
                             cardBorderColor,
                           ),
                           _infoRowWithDivider(
                             "ID Card Number",
-                            "33234548",
+                            widget.data.idNumber ?? '',
                             cardBorderColor,
                           ),
-                          _infoRow("NIN Number", "67445627"),
+                          _infoRow("NIN Number", widget.data.ninNumber ?? ''),
                         ],
                       ),
                     ),
@@ -143,7 +188,6 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                       ],
                     ),
                     const SizedBox(height: 12),
-
                     Form(
                       key: _formKey,
                       child: Column(
@@ -167,18 +211,37 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                           _buildTextField(
                             "Enter Longitude",
                             longitudeController,
+                            enabled: false,
                           ),
-                          _buildTextField("Enter Latitude", latitudeController),
+                          _buildTextField(
+                            "Enter Latitude",
+                            latitudeController,
+                            enabled: false,
+                          ),
                         ],
                       ),
                     ),
-
                     const SizedBox(height: 24),
                     ElevatedButton(
                       onPressed: () {
-                        // if (_formKey.currentState!.validate()) {
-                          Navigator.push(context, MaterialPageRoute(builder: (context2) => const EnrollBeneficiaryPage()));
-                        // }
+                        if (_formKey.currentState!.validate()) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder:
+                                  (context2) => EnrollBeneficiaryPage(
+                                    id: widget.data.id,
+                                    bodyStatus: bodyStatusController.text,
+                                    phone: phoneController.text,
+                                    householdCount:
+                                        householdCountController.text,
+                                    ageGroup: ageGroupController.text,
+                                    longitude: longitudeController.text,
+                                    latitude: latitudeController.text,
+                                  ),
+                            ),
+                          );
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: redColor,
@@ -208,11 +271,16 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
     );
   }
 
-  Widget _buildTextField(String hint, TextEditingController controller) {
+  Widget _buildTextField(
+    String hint,
+    TextEditingController controller, {
+    bool enabled = true,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: TextFormField(
         controller: controller,
+        enabled: enabled,
         decoration: InputDecoration(
           hintText: hint,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
@@ -221,11 +289,11 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
             vertical: 14,
           ),
         ),
-        // validator:
-        //     (value) =>
-        //         value == null || value.isEmpty
-        //             ? 'This field is required'
-        //             : null,
+        validator:
+            (value) =>
+                value == null || value.isEmpty
+                    ? 'This field is required'
+                    : null,
       ),
     );
   }

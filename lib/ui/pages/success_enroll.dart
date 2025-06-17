@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nusuf/ui/pages/dashboard.dart';
 
 class SuccessPage extends StatelessWidget {
   const SuccessPage({super.key});
@@ -47,7 +48,7 @@ class SuccessPage extends StatelessWidget {
               ElevatedButton(
                 onPressed: () {
                   // Navigate or close
-                  Navigator.pop(context);
+                  Navigator.push(context, MaterialPageRoute(builder: (context)=> DashboardPage()));
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: redColor,

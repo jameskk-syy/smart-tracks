@@ -3,7 +3,7 @@ class BeneficiaryEntity {
   final String firstName;
   final String lastName;
   final String idNumber;
-  final String? dateOfBirth;
+  final String? dateOfBirth; // Will be converted from int timestamp
   final String gender;
   final String? phoneNumber;
   final int? noOfHouseHoldMembers;
@@ -17,7 +17,7 @@ class BeneficiaryEntity {
   final String village;
   final String region;
 
-  // Missing fields added below
+  // Additional optional fields
   final String? ninNumber;
   final int? householdCount;
   final String? householdAgeGroup;
@@ -48,12 +48,19 @@ class BeneficiaryEntity {
   });
 
   factory BeneficiaryEntity.fromJson(Map<String, dynamic> json) {
+    String? formattedDob;
+    if (json['dateOfBirth'] != null && json['dateOfBirth'] is int) {
+      final dob = DateTime.fromMillisecondsSinceEpoch(json['dateOfBirth']);
+      formattedDob =
+          "${dob.year.toString().padLeft(4, '0')}-${dob.month.toString().padLeft(2, '0')}-${dob.day.toString().padLeft(2, '0')}";
+    }
+
     return BeneficiaryEntity(
       id: json['id'],
       firstName: json['firstName'],
       lastName: json['lastName'],
       idNumber: json['idNumber'],
-      dateOfBirth: json['dateOfBirth'],
+      dateOfBirth: formattedDob,
       gender: json['gender'],
       phoneNumber: json['phoneNumber'],
       noOfHouseHoldMembers: json['noOfHouseHoldMembers'],
@@ -67,9 +74,9 @@ class BeneficiaryEntity {
       village: json['village'],
       region: json['region'],
       ninNumber: json['ninNumber'],
-      householdCount: json['householdCount'],
+      householdCount: json['noOfHouseHoldMembers'],
       householdAgeGroup: json['householdAgeGroup'],
-      location: json['location'],
+      location: json['village'],
     );
   }
 

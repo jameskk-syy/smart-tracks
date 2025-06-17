@@ -1,10 +1,31 @@
+import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
 import 'package:nusuf/ui/pages/success_enroll.dart';
 
 class CaptureImagePage extends StatefulWidget {
-  const CaptureImagePage({super.key});
+  final String bodyStatus;
+  final String phone;
+  final String householdCount;
+  final String ageGroup;
+  final String longitude;
+  final int id;
+  final String latitude;
+
+  const CaptureImagePage({
+    super.key,
+    required this.bodyStatus,
+    required this.phone,
+    required this.householdCount,
+    required this.ageGroup,
+    required this.longitude,
+    required this.latitude,
+    required this.id,
+  });
 
   @override
   State<CaptureImagePage> createState() => _CaptureImagePageState();
@@ -12,6 +33,7 @@ class CaptureImagePage extends StatefulWidget {
 
 class _CaptureImagePageState extends State<CaptureImagePage> {
   File? _capturedImage;
+  final BeneficiaryBloc _beneficiaryBloc = BeneficiaryBloc();
 
   Future<void> _captureImage() async {
     final picker = ImagePicker();
@@ -24,6 +46,16 @@ class _CaptureImagePageState extends State<CaptureImagePage> {
     }
   }
 
+  Future<String?> _convertImageToBase64(File imageFile) async {
+    try {
+      final bytes = await imageFile.readAsBytes();
+      return base64Encode(bytes);
+    } catch (e) {
+      print("Base64 conversion error: $e");
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const redColor = Color(0xFFB40001);
@@ -31,122 +63,205 @@ class _CaptureImagePageState extends State<CaptureImagePage> {
 
     return Scaffold(
       backgroundColor: redColor,
-      body: Column(
-        children: [
-          // Header
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.arrow_back_ios_new_outlined,
-                        color: Colors.white,
-                      ),
-                      SizedBox(width: 12),
-                      Text(
-                        "Beneficiaries",
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+      body: BlocProvider.value(
+        value: _beneficiaryBloc,
+        child: BlocConsumer<BeneficiaryBloc, BeneficiaryState>(
+          listener: (context, state) {
+            if (state is BeneficiarySubmissionSuccess) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const SuccessPage()),
+              );
+            } else if (state is BeneficiarySubmissionFailure) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
+            }
+          },
+          builder: (context, state) {
+            return Column(
+              children: [
+                SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 24,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: const [
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.arrow_back_ios_new_outlined,
+                              color: Colors.white,
+                            ),
+                            SizedBox(width: 12),
+                            Text(
+                              "Beneficiaries",
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Icon(
+                          Icons.account_circle_outlined,
                           color: Colors.white,
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                  Icon(Icons.account_circle_outlined, color: Colors.white),
-                ],
-              ),
-            ),
-          ),
-
-          // Content Area
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Show captured image or default image
-                    _capturedImage == null
-                        ? Image.asset(
-                            'assets/images/imagepic.png',
-                            height: 120,
-                          )
-                        : Image.file(
-                            _capturedImage!,
-                            height: 120,
-                          ),
-                    const SizedBox(height: 32),
-
-                    const Text(
-                      "Image Capture",
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: redColor,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-
-                    const Text(
-                      "Capture Beneficiary Photo/Image\nto Complete Registration",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 14, color: Colors.black54),
-                    ),
-                    const SizedBox(height: 48),
-
-                    // Capture Button
-                    ElevatedButton(
-                      onPressed: _captureImage,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: redColor,
-                        minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      child: const Text(
-                        "Capture Image",
-                        style: TextStyle(color: yellowColor),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Complete Registration Button
-                    ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(
-                          builder: (context) => const SuccessPage(),
-                        ));
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: yellowColor,
-                        minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                      ),
-                      child: const Text(
-                        "Complete Beneficiary Registration",
-                        style: TextStyle(color: redColor),
-                      ),
-                    ),
-                  ],
                 ),
-              ),
-            ),
-          ),
-        ],
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(24),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _capturedImage == null
+                              ? Image.asset(
+                                'assets/images/imagepic.png',
+                                height: 120,
+                              )
+                              : Image.file(_capturedImage!, height: 120),
+                          const SizedBox(height: 32),
+                          const Text(
+                            "Image Capture",
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: redColor,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            "Capture Beneficiary Photo/Image\nto Complete Registration",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.black54,
+                            ),
+                          ),
+                          const SizedBox(height: 48),
+                          ElevatedButton(
+                            onPressed: _captureImage,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: redColor,
+                              minimumSize: const Size.fromHeight(48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                            child: const Text(
+                              "Capture Image",
+                              style: TextStyle(color: yellowColor),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          ElevatedButton(
+                            onPressed:
+                                state is BeneficiaryLoading
+                                    ? null
+                                    : () async {
+                                      if (_capturedImage == null) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Please capture an image first",
+                                            ),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      final base64Image =
+                                          await _convertImageToBase64(
+                                            _capturedImage!,
+                                          );
+
+                                      if (base64Image == null) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              "Failed to convert image.",
+                                            ),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      _beneficiaryBloc.add(
+                                        SubmitBeneficiaryData(
+                                          id: widget.id,
+                                          bioData: [], // Fill actual biodata
+                                          geoLocation:
+                                              "${widget.latitude},${widget.longitude}",
+                                          imageData: base64Image,
+                                          phoneNumber: widget.phone,
+                                          ninNumber: "", // Optional
+                                          bodyStatus: widget.bodyStatus,
+                                          houseHoldCount:
+                                              int.tryParse(
+                                                widget.householdCount.trim(),
+                                              ) ??
+                                              0,
+                                          householdAgeGroup:
+                                              int.tryParse(
+                                                widget.ageGroup.trim(),
+                                              ) ??
+                                              0,
+                                        ),
+                                      );
+                                    },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: yellowColor,
+                              minimumSize: const Size.fromHeight(48),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                            ),
+                            child:
+                                state is BeneficiaryLoading
+                                    ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                              redColor,
+                                            ),
+                                      ),
+                                    )
+                                    : const Text(
+                                      "Complete Beneficiary Registration",
+                                      style: TextStyle(color: redColor),
+                                    ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

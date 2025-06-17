@@ -2,7 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:nusuf/ui/pages/facial_enroll.dart';
 
 class EnrollBeneficiaryPage extends StatefulWidget {
-  const EnrollBeneficiaryPage({super.key});
+  final String bodyStatus;
+  final String phone;
+  final String householdCount;
+  final String ageGroup;
+  final String longitude;
+  final int  id;
+  final String latitude;
+
+  const EnrollBeneficiaryPage({
+    super.key,
+    required this.bodyStatus,
+    required this.phone,
+    required this.householdCount,
+    required this.ageGroup,
+    required this.longitude,
+    required this.latitude, 
+    required this.id,
+  });
 
   @override
   State<EnrollBeneficiaryPage> createState() => _EnrollBeneficiaryPageState();
@@ -129,10 +146,20 @@ class _EnrollBeneficiaryPageState extends State<EnrollBeneficiaryPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const CaptureImagePage(),
+                              builder:
+                                  (_) => CaptureImagePage(
+                                    id:widget.id,
+                                    bodyStatus: widget.bodyStatus,
+                                    phone: widget.phone,
+                                    householdCount: widget.householdCount,
+                                    ageGroup: widget.ageGroup,
+                                    longitude: widget.longitude,
+                                    latitude: widget.latitude,
+                                  ),
                             ),
                           );
                         },
+
                         style: ElevatedButton.styleFrom(
                           backgroundColor: redColor,
                           minimumSize: const Size.fromHeight(48),

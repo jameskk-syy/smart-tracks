@@ -17,14 +17,14 @@ class _DashboardPageState extends State<DashboardPage> {
   final List<Widget> _bottomPages = [
     HomePage(
       username: 'Erick Nansubuga',
-      location: 'Gulu County',
+      location: 'Makerere University',
       beneficiaryCount: 50,
       projectCount: 10,
     ),
     const Center(child: Text('Beneficiaries Page')),
     ProjectPage(
       username: 'Erick Nansubuga',
-      location: 'Gulu County',
+      location: 'Makerere University',
       beneficiaryCount: 50000000,
       projectCount: 23,
     ),

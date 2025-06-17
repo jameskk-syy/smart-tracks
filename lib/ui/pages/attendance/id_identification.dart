@@ -98,12 +98,7 @@ class _BeneficiaryIdentificationState extends State<BeneficiaryIdentification> {
 
                     ElevatedButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const CaptureImagePage(),
-                          ),
-                        );
+                       
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: redColor,

@@ -33,4 +33,11 @@ class SingleBeneficiaryLoaded extends BeneficiaryState {
 
   SingleBeneficiaryLoaded(this.response);
 }
+class BeneficiarySubmissionSuccess extends BeneficiaryActionState {}
+
+class BeneficiarySubmissionFailure extends BeneficiaryActionState {
+  final String message;
+
+  BeneficiarySubmissionFailure(this.message);
+}
 
