@@ -11,7 +11,7 @@ class BeneficiaryRepository {
   ) async {
     try {
       final url = Uri.parse(
-        "http://197.155.71.138:9571/api/v1/beneficiary/get-beneficiaries-by-village?village=Bulindo",
+        "${ApiConstants.baseUrl}/beneficiary/get-beneficiaries-by-village?village=Bulindo",
       );
 
       final response = await http.get(
@@ -35,7 +35,7 @@ class BeneficiaryRepository {
   static Future<VillageCount> getBeneficiaryCount(String village) async {
     try {
       final url = Uri.parse(
-        "http://197.155.71.138:9571/api/v1/beneficiary/get-beneficiary-count?village=Bulindo",
+        "${ApiConstants.baseUrl}/beneficiary/get-beneficiary-count?village=Bulindo",
       );
 
       final response = await http.get(
@@ -62,7 +62,7 @@ class BeneficiaryRepository {
     print("id ${id}");
     try {
       final url = Uri.parse(
-        "http://197.155.71.138:9571/api/v1/beneficiary/get-beneficiary/${id}",
+        "${ApiConstants.baseUrl}/beneficiary/get-beneficiary/${id}",
       );
 
       final response = await http.get(
@@ -96,7 +96,7 @@ class BeneficiaryRepository {
   }) async {
     try {
       final url = Uri.parse(
-        "http://197.155.71.138:9571/api/v1/beneficiary/onboarding/${id}",
+        "${ApiConstants.baseUrl}/beneficiary/onboarding/${id}",
       ); // Replace this
 
       final body = jsonEncode({

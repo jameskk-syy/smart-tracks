@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:nusuf/data/models/projects/project.dart';
+import 'package:nusuf/data/projects/project.dart';
+import 'package:nusuf/domain/apis/api.dart';
 import 'package:nusuf/domain/responses/projects/project_count.dart';
 
 
@@ -8,7 +9,7 @@ class ProjectsRepository {
   static Future<List<Project>> getProjectsByVillage(String village) async {
   try {
     final url = Uri.parse(
-      "http://197.155.71.138:9571/api/v1/projects/by-village-name/$village",
+      "${ApiConstants.baseUrl}/projects/by-village-name/$village",
     );
 
     final response = await http.get(
@@ -34,7 +35,7 @@ class ProjectsRepository {
   static Future<VillageResponse> getProjectsCount(String village) async {
     try {
       final url = Uri.parse(
-        "http://197.155.71.138:9571/api/v1/projects/count/by-village-name/bulindo",
+        "${ApiConstants.baseUrl}/projects/count/by-village-name/bulindo",
       );
 
       final response = await http.get(
@@ -61,7 +62,7 @@ class ProjectsRepository {
   //   print("id ${id}");
   //   try {
   //     final url = Uri.parse(
-  //       "http://197.155.71.138:9571/api/v1/beneficiary/get-beneficiary/${id}",
+  //       "${ApiConstants.baseUrl}/beneficiary/get-beneficiary/${id}",
   //     );
 
   //     final response = await http.get(

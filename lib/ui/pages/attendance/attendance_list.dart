@@ -98,15 +98,19 @@ class _AttendanceListState extends State<AttendanceList> {
                   ),
                   Expanded(
                     child: ListView.builder(
-                      itemCount: data.length,
+                      itemCount: data?.length,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       itemBuilder: (context, index) {
-                        final attendee = data[index];
+                        final attendee = data?[index];
                         return AttendanceCard(
-                          id: attendee.idNumber,
-                          name: attendee.beneficiaryName,
-                          clockIn: formatTime(attendee.checkInTime),
-                          clockOut: formatTime(attendee.checkOutTime),
+                          id: attendee?.idNumber ?? 'N/A',
+                          name: attendee?.beneficiaryFullName ?? '', // Use the correct property for attendee's name
+                          clockIn: attendee?.checkInTime != null
+                              ? formatTime(attendee!.checkInTime!)
+                              : 'N/A',
+                          clockOut: attendee?.checkOutTime != null
+                              ? formatTime(attendee!.checkOutTime!)
+                              : 'N/A',
                         );
                       },
                     ),

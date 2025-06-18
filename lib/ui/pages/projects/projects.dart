@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nusuf/data/models/beneficiary.dart';
-import 'package:nusuf/data/models/projects/project.dart';
+import 'package:nusuf/data/beneficiaries/beneficiary.dart';
+import 'package:nusuf/data/projects/project.dart';
 import 'package:nusuf/domain/bloc/projects/projects_bloc.dart';
 import 'package:nusuf/ui/pages/projects/project_details.dart';
 
@@ -160,9 +160,12 @@ class _ProjectPageState extends State<ProjectPage> {
                               final project = filteredProjects[index];
                               return _ProjectCard(
                                 name: project.projectName,
-                                location: project.villageName,
-                                projectId: project.id,
-                                id: "ID: ${project.id}",
+                                location:
+                                    (project.villageName?.isNotEmpty ?? false)
+                                        ? project.villageName!
+                                        : 'NA',
+                                projectId: project.projectId ?? '',
+                                id:project.id,
                                 beneficiariesList: project.beneficiaries,
                                 beneficiaries: project.beneficiaryCount,
                               );
@@ -258,8 +261,8 @@ class _StatCard extends StatelessWidget {
 class _ProjectCard extends StatelessWidget {
   final String name;
   final String location;
-  final String id;
-  final  int projectId;
+  final int id;
+  final String projectId;
   final List<Beneficiary> beneficiariesList;
   final int beneficiaries;
 
@@ -269,7 +272,7 @@ class _ProjectCard extends StatelessWidget {
     required this.location,
     required this.id,
     required this.projectId,
-    required this.beneficiaries, 
+    required this.beneficiaries,
     required this.beneficiariesList,
   }) : super(key: key);
 
@@ -281,7 +284,16 @@ class _ProjectCard extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => ProjectDetailsPage(projectId: projectId,beneficiariesList:beneficiariesList, location: location, projectName: name)),
+          MaterialPageRoute(
+            builder:
+                (context) => ProjectDetailsPage(
+                  projectId: projectId,
+                  beneficiariesList: beneficiariesList,
+                  id: id,
+                  location: location,
+                  projectName: name,
+                ),
+          ),
         );
       },
       child: Card(
@@ -306,7 +318,7 @@ class _ProjectCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        id,
+                        projectId,
                         style: const TextStyle(
                           fontSize: 14,
                           color: primaryColor,

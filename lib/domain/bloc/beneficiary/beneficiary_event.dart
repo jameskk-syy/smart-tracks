@@ -32,5 +32,24 @@ class SubmitBeneficiaryData extends BeneficiaryEvent {
     required this.householdAgeGroup,
   });
 }
+class ClassGetBeneficiaryEvent extends BeneficiaryEvent{
+  final String idNumber;
+
+  ClassGetBeneficiaryEvent({required this.idNumber});
+}
+
+class VerifyFacialImageEvent extends BeneficiaryEvent {
+  final int projectId;
+  final String idNumber;
+  final String capturedImageBase64;
+  final String referenceImageBase64;
+
+  VerifyFacialImageEvent({
+    required this.projectId,
+    required this.idNumber,
+    required this.capturedImageBase64,
+    required this.referenceImageBase64,
+  });
+}
 
 

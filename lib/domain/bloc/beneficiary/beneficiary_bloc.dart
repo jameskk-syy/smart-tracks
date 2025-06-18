@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:http/http.dart';
 import 'package:meta/meta.dart';
 import 'package:nusuf/domain/repositories/Beneficiary/beneficiaries.dart';
+import 'package:nusuf/domain/repositories/verification/verification.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/beneficiary_all.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/single_benifical.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/villagecountrespo.dart';
@@ -16,6 +17,8 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
     on<LoadBeneficiaryData>(_loadData);
     on<LoadSingleBeneficiary>(_loadSingle);
     on<SubmitBeneficiaryData>(_submitBeneficiaryData);
+    on<ClassGetBeneficiaryEvent>(_classGetBeneficiaryEvent);
+    on<VerifyFacialImageEvent>(_verifyFacialImageEvent);
   }
 
   Future<void> _loadData(
@@ -71,6 +74,28 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
       emit(BeneficiarySubmissionSuccess());
     } catch (e) {
       emit(BeneficiarySubmissionFailure("Failed to submit beneficiary data"));
+    }
+  }
+  FutureOr<void> _classGetBeneficiaryEvent(ClassGetBeneficiaryEvent event, Emitter<BeneficiaryState> emit) async{
+     emit(BeneficiaryLoading());
+    try {
+     BeneficiarySingleResponse  response = await BeneficiaryRepository.getBeneficiaryById(event.idNumber);
+      emit(SingleBeneficiaryLoaded(response));
+    } catch (e) {
+      emit(BeneficiarySubmissionFailure("Failed to load beneficiary data"));
+    }
+  }
+
+  FutureOr<void> _verifyFacialImageEvent(VerifyFacialImageEvent event, Emitter<BeneficiaryState> emit) async{
+    emit(BeneficiaryLoading());
+
+    print(event.capturedImageBase64);
+    print(event.referenceImageBase64);
+    try {
+      final  response  =  await VerificationFacial.verifyFace(event.capturedImageBase64, event.referenceImageBase64);
+
+    } catch (e) {
+      emit(BeneficiaryError("Failed to verify facial image"));
     }
   }
 }

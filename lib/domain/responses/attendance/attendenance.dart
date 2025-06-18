@@ -1,49 +1,49 @@
 class AttendanceResponses {
-  final String message;
-  final int statusCode;
-  final List<AttendanceEntity> entity;
+  final String? message;
+  final int? statusCode;
+  final List<AttendanceEntity>? entity;
 
   AttendanceResponses({
-    required this.message,
-    required this.statusCode,
-    required this.entity,
+    this.message,
+    this.statusCode,
+    this.entity,
   });
 
   factory AttendanceResponses.fromJson(Map<String, dynamic> json) {
     return AttendanceResponses(
       message: json['message'],
       statusCode: json['statusCode'],
-      entity: (json['entity'] as List)
-          .map((e) => AttendanceEntity.fromJson(e))
+      entity: (json['entity'] as List?)
+          ?.map((e) => AttendanceEntity.fromJson(e))
           .toList(),
     );
   }
 }
 
 class AttendanceEntity {
-  final String beneficiaryName;
-  final String idNumber;
-  final int date;
-  final int checkInTime;
-  final int checkOutTime;
-  final String status;
-  final String recordedBy;
+  final String? beneficiaryFullName;
+  final String? idNumber;
+  final int? date;
+  final int? checkInTime;
+  final int? checkOutTime;
+  final String? status;
+  final String? recordedBy;
   final String? location;
 
   AttendanceEntity({
-    required this.beneficiaryName,
-    required this.idNumber,
-    required this.date,
-    required this.checkInTime,
-    required this.checkOutTime,
-    required this.status,
-    required this.recordedBy,
+    this.beneficiaryFullName,
+    this.idNumber,
+    this.date,
+    this.checkInTime,
+    this.checkOutTime,
+    this.status,
+    this.recordedBy,
     this.location,
   });
 
   factory AttendanceEntity.fromJson(Map<String, dynamic> json) {
     return AttendanceEntity(
-      beneficiaryName: json['beneficiaryName'],
+      beneficiaryFullName: json['beneficiaryFullName'],
       idNumber: json['idNumber'],
       date: json['date'],
       checkInTime: json['checkInTime'],
