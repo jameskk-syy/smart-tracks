@@ -16,7 +16,7 @@ class BeneficiaryEntity {
   final String parish;
   final String village;
   final String region;
-
+  final String? image;
   // Additional optional fields
   final String? ninNumber;
   final int? householdCount;
@@ -29,6 +29,7 @@ class BeneficiaryEntity {
     required this.lastName,
     required this.idNumber,
     this.dateOfBirth,
+    this.image,
     required this.gender,
     this.phoneNumber,
     this.noOfHouseHoldMembers,
@@ -74,6 +75,7 @@ class BeneficiaryEntity {
       village: json['village'],
       region: json['region'],
       ninNumber: json['ninNumber'],
+      image:  json['image'],
       householdCount: json['noOfHouseHoldMembers'],
       householdAgeGroup: json['householdAgeGroup'],
       location: json['village'],

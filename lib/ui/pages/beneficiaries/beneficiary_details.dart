@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
-import 'package:nusuf/ui/pages/edit_beneficiary.dart';
+import 'package:nusuf/ui/pages/beneficiaries/edit_beneficiary.dart';
+
 
 class BeneficiaryDetailPage extends StatefulWidget {
   final String idNumber;
@@ -18,7 +20,6 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
   @override
   void initState() {
     super.initState();
-    print("id number ${widget.idNumber}");
     _beneficiaryBloc.add(LoadSingleBeneficiary(widget.idNumber));
   }
 
@@ -39,15 +40,24 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
             children: [
               SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 40,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
+                    children: [
                       Row(
                         children: [
-                          Icon(Icons.arrow_back_ios_new_outlined, color: Colors.white),
-                          SizedBox(width: 12),
-                          Text(
+                          GestureDetector(
+                            onTap: ()=> Navigator.pop(context),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new_outlined,
+                              color: Colors.white,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          const Text(
                             "Beneficiaries",
                             style: TextStyle(
                               fontSize: 18,
@@ -57,11 +67,14 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                           ),
                         ],
                       ),
-                      Row(
+                      const Row(
                         children: [
                           Icon(Icons.notifications_none, color: Colors.white),
                           SizedBox(width: 12),
-                          Icon(Icons.account_circle_outlined, color: Colors.white),
+                          Icon(
+                            Icons.account_circle_outlined,
+                            color: Colors.white,
+                          ),
                         ],
                       ),
                     ],
@@ -73,14 +86,22 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                   width: double.infinity,
                   decoration: const BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(24),
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 24,
+                  ),
                   child: Builder(
                     builder: (context) {
                       if (state is BeneficiaryLoading) {
                         return const Center(
-                          child: Text("Loading beneficiary details...", style: TextStyle(fontSize: 16)),
+                          child: Text(
+                            "Loading beneficiary details...",
+                            style: TextStyle(fontSize: 16),
+                          ),
                         );
                       }
 
@@ -89,21 +110,7 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                         return SingleChildScrollView(
                           child: Column(
                             children: [
-                              Container(
-                                width: 105,
-                                height: 156,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(50),
-                                  border: Border.all(
-                                    color: yellowColor.withOpacity(0.1),
-                                    width: 2,
-                                  ),
-                                  image: const DecorationImage(
-                                    image: AssetImage("assets/images/user.jpeg"),
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
+                              _buildImage(data.image),
                               const SizedBox(height: 12),
                               Text(
                                 "${data.firstName} ${data.lastName}",
@@ -115,12 +122,18 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                               ),
                               Text(
                                 "${data.county}, ${data.district}",
-                                style: const TextStyle(fontSize: 12, color: redColor),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: redColor,
+                                ),
                               ),
                               const SizedBox(height: 20),
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.transparent,
                                   border: Border.all(color: cardBorderColor),
@@ -128,18 +141,40 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                                 ),
                                 child: Column(
                                   children: [
-                                    _infoRowWithDivider("First Name", data.firstName, cardBorderColor),
-                                    _infoRowWithDivider("Last Name", data.lastName, cardBorderColor),
-                                    _infoRowWithDivider("Date Of Birth", data.dateOfBirth.toString() ?? "-", cardBorderColor),
-                                    _infoRowWithDivider("ID Card Number", data.idNumber ?? "-", cardBorderColor),
-                                    _infoRow("NIN Number", data.ninNumber ?? "-"),
+                                    _infoRowWithDivider(
+                                      "First Name",
+                                      data.firstName,
+                                      cardBorderColor,
+                                    ),
+                                    _infoRowWithDivider(
+                                      "Last Name",
+                                      data.lastName,
+                                      cardBorderColor,
+                                    ),
+                                    _infoRowWithDivider(
+                                      "Date Of Birth",
+                                      data.dateOfBirth.toString(),
+                                      cardBorderColor,
+                                    ),
+                                    _infoRowWithDivider(
+                                      "ID Card Number",
+                                      data.idNumber ?? "-",
+                                      cardBorderColor,
+                                    ),
+                                    _infoRow(
+                                      "NIN Number",
+                                      data.ninNumber ?? "-",
+                                    ),
                                   ],
                                 ),
                               ),
                               const SizedBox(height: 12),
                               Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
                                 decoration: BoxDecoration(
                                   color: cardBackgroundColor,
                                   border: Border.all(color: cardBorderColor),
@@ -147,11 +182,30 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                                 ),
                                 child: Column(
                                   children: [
-                                    _infoRowWithDivider("Body Status", data.bodyStatus ?? "-", cardBorderColor),
-                                    _infoRowWithDivider("Phone Number", data.phoneNumber ?? "-", cardBorderColor),
-                                    _infoRowWithDivider("Household Count", "${data.householdCount}", cardBorderColor),
-                                    _infoRowWithDivider("Household Age Group", data.householdAgeGroup ?? "-", cardBorderColor),
-                                    _infoRow("Location Data", data.location ?? "-"),
+                                    _infoRowWithDivider(
+                                      "Body Status",
+                                      data.bodyStatus ?? "-",
+                                      cardBorderColor,
+                                    ),
+                                    _infoRowWithDivider(
+                                      "Phone Number",
+                                      data.phoneNumber ?? "-",
+                                      cardBorderColor,
+                                    ),
+                                    _infoRowWithDivider(
+                                      "Household Count",
+                                      "${data.householdCount}",
+                                      cardBorderColor,
+                                    ),
+                                    _infoRowWithDivider(
+                                      "Household Age Group",
+                                      data.householdAgeGroup ?? "-",
+                                      cardBorderColor,
+                                    ),
+                                    _infoRow(
+                                      "Location Data",
+                                      data.location ?? "-",
+                                    ),
                                   ],
                                 ),
                               ),
@@ -161,7 +215,9 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => EditBeneficiaryPage(data:data),
+                                      builder:
+                                          (context) =>
+                                              EditBeneficiaryPage(data: data),
                                     ),
                                   );
                                 },
@@ -173,10 +229,14 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                                   ),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: const [
                                     Icon(Icons.edit, color: Colors.white),
-                                    Text("Edit Beneficiary Details", style: TextStyle(color: yellowColor)),
+                                    Text(
+                                      "Edit Beneficiary Details",
+                                      style: TextStyle(color: yellowColor),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -192,10 +252,17 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                                   ),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: const [
-                                    Icon(Icons.calendar_month, color: Colors.white),
-                                    Text("Record Attendance", style: TextStyle(color: redColor)),
+                                    Icon(
+                                      Icons.calendar_month,
+                                      color: Colors.white,
+                                    ),
+                                    Text(
+                                      "Record Attendance",
+                                      style: TextStyle(color: redColor),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -220,7 +287,48 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
     );
   }
 
-  Widget _infoRowWithDivider(String label, String value, Color dividerColor, {double indent = 0}) {
+  Widget _buildImage(String? base64Image) {
+    const yellowColor = Color(0xFFFFC107);
+    try {
+      if (base64Image != null && base64Image.isNotEmpty) {
+        final decodedBytes = base64Decode(base64Image);
+        return Container(
+          width: 105,
+          height: 156,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(50),
+            border: Border.all(color: yellowColor.withOpacity(0.1), width: 2),
+            image: DecorationImage(
+              image: MemoryImage(decodedBytes),
+              fit: BoxFit.cover,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      print("Error decoding image: $e");
+    }
+
+    return Container(
+      width: 105,
+      height: 156,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(50),
+        border: Border.all(color: yellowColor.withOpacity(0.1), width: 2),
+        image: const DecorationImage(
+          image: AssetImage("assets/images/user.jpeg"),
+          fit: BoxFit.cover,
+        ),
+      ),
+    );
+  }
+
+  Widget _infoRowWithDivider(
+    String label,
+    String value,
+    Color dividerColor, {
+    double indent = 0,
+  }) {
     return Column(
       children: [
         _infoRow(label, value),

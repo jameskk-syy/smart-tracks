@@ -20,15 +20,18 @@ class ProjectDetailsPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
+                children: [
                   Row(
                     children: [
-                      Icon(
-                        Icons.arrow_back_ios_new_outlined,
-                        color: Colors.white,
-                      ),
-                      SizedBox(width: 12),
-                      Text(
+                      GestureDetector(
+                            onTap: ()=> Navigator.pop(context),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new_outlined,
+                              color: Colors.white,
+                            ),
+                          ),
+                      const SizedBox(width: 12),
+                      const Text(
                         "Projects",
                         style: TextStyle(
                           fontSize: 18,
@@ -38,7 +41,7 @@ class ProjectDetailsPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Row(
+                  const Row(
                     children: [
                       Icon(Icons.notifications_none, color: Colors.white),
                       SizedBox(width: 12),

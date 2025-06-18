@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nusuf/ui/pages/changePasswordPage.dart';
+import 'package:nusuf/ui/pages/auth/changePasswordPage.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});

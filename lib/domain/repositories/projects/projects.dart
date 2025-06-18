@@ -1,41 +1,40 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:nusuf/domain/apis/api.dart';
-import 'package:nusuf/domain/responses/beneficiaryResponse/beneficiary_all.dart';
-import 'package:nusuf/domain/responses/beneficiaryResponse/single_benifical.dart';
-import 'package:nusuf/domain/responses/beneficiaryResponse/villagecountrespo.dart';
+import 'package:nusuf/data/models/projects/project.dart';
+import 'package:nusuf/domain/responses/projects/project_count.dart';
+
 
 class ProjectsRepository {
-  static Future<BeneficiaryResponse> getProjectsByVillage(
-    String village,
-  ) async {
-    try {
-      final url = Uri.parse(
-        "http://172.16.8.34:3030/api/v1/beneficiary/get-beneficiaries-by-village?village=Makerere%20University",
-      );
+  static Future<List<Project>> getProjectsByVillage(String village) async {
+  try {
+    final url = Uri.parse(
+      "http://197.155.71.138:9571/api/v1/projects/by-village-name/$village",
+    );
 
-      final response = await http.get(
-        url,
-        headers: {'Content-Type': 'application/json'},
-      );
+    final response = await http.get(
+      url,
+      headers: {'Content-Type': 'application/json'},
+    );
 
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body);
-        print("data: $decoded");
-        return BeneficiaryResponse.fromJson(decoded);
-      } else {
-        throw Exception('Failed to find beneficiary: ${response.statusCode}');
-      }
-    } catch (error) {
-      print("error: $error");
-      throw Exception('Failed to find beneficiary: $error');
+    if (response.statusCode == 200) {
+      final decoded = jsonDecode(response.body) as List;
+      print("data: $decoded");
+
+      return decoded.map((e) => Project.fromJson(e)).toList();
+    } else {
+      throw Exception('Failed to load projects: ${response.statusCode}');
     }
+  } catch (error) {
+    print("error: $error");
+    throw Exception('Failed to load projects: $error');
   }
+}
 
-  static Future<VillageCount> getProjectsCount(String village) async {
+
+  static Future<VillageResponse> getProjectsCount(String village) async {
     try {
       final url = Uri.parse(
-        "http://172.16.8.34:3030/api/v1/beneficiary/get-beneficiary-count?village=Makerere%20University",
+        "http://197.155.71.138:9571/api/v1/projects/count/by-village-name/bulindo",
       );
 
       final response = await http.get(
@@ -46,7 +45,7 @@ class ProjectsRepository {
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
         print("data count: $decoded");
-        return VillageCount.fromJson(decoded);
+        return VillageResponse.fromJson(decoded);
       } else {
         throw Exception(
           'Failed to find beneficiary count: ${response.statusCode}',
@@ -58,28 +57,28 @@ class ProjectsRepository {
     }
   }
 
-  static Future<BeneficiarySingleResponse> getProjectsUserByProjectid(String id) async {
-    print("id ${id}");
-    try {
-      final url = Uri.parse(
-        "http://172.16.8.34:3030/api/v1/beneficiary/get-beneficiary/${id}",
-      );
+  // static Future<BeneficiarySingleResponse> getProjectsUserByProjectid(String id) async {
+  //   print("id ${id}");
+  //   try {
+  //     final url = Uri.parse(
+  //       "http://197.155.71.138:9571/api/v1/beneficiary/get-beneficiary/${id}",
+  //     );
 
-      final response = await http.get(
-        url,
-        headers: {'Content-Type': 'application/json'},
-      );
+  //     final response = await http.get(
+  //       url,
+  //       headers: {'Content-Type': 'application/json'},
+  //     );
 
-      if (response.statusCode == 200) {
-        final decoded = jsonDecode(response.body);
-        print("Single beneficiary data: $decoded");
-        return BeneficiarySingleResponse.fromJson(decoded);
-      } else {
-        throw Exception('Failed to fetch beneficiary: ${response.statusCode}');
-      }
-    } catch (error) {
-      print("error: $error");
-      throw Exception('Failed to fetch beneficiary: $error');
-    }
-  }
+  //     if (response.statusCode == 200) {
+  //       final decoded = jsonDecode(response.body);
+  //       print("Single beneficiary data: $decoded");
+  //       return BeneficiarySingleResponse.fromJson(decoded);
+  //     } else {
+  //       throw Exception('Failed to fetch beneficiary: ${response.statusCode}');
+  //     }
+  //   } catch (error) {
+  //     print("error: $error");
+  //     throw Exception('Failed to fetch beneficiary: $error');
+  //   }
+  // }
 }

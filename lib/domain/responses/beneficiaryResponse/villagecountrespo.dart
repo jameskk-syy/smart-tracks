@@ -1,12 +1,12 @@
 class VillageCount {
   final String message;
-  final int statusCode;
+  final int? statusCode;
   final int entity; // ✅ Change this from Map to int
 
   VillageCount({
     required this.message,
     required this.entity,
-    required this.statusCode,
+    this.statusCode,
   });
 
   factory VillageCount.fromJson(Map<String, dynamic> json) {
