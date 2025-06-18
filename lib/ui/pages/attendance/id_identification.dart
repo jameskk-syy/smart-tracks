@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:nusuf/ui/pages/facial_enroll.dart';
+import 'package:nusuf/ui/pages/Enrollment/facial_enroll.dart';
 
 class BeneficiaryIdentification extends StatefulWidget {
   const BeneficiaryIdentification({Key? key}) : super(key: key);
@@ -30,15 +30,18 @@ class _BeneficiaryIdentificationState extends State<BeneficiaryIdentification> {
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: const [
+                  children: [
                     Row(
                       children: [
-                        Icon(
-                          Icons.arrow_back_ios_new_outlined,
-                          color: Colors.white,
-                        ),
-                        SizedBox(width: 12),
-                        Text(
+                        GestureDetector(
+                            onTap: ()=> Navigator.pop(context),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new_outlined,
+                              color: Colors.white,
+                            ),
+                          ),
+                        const SizedBox(width: 12),
+                        const Text(
                           "Beneficiaries",
                           style: TextStyle(
                             fontSize: 18,
@@ -48,7 +51,7 @@ class _BeneficiaryIdentificationState extends State<BeneficiaryIdentification> {
                         ),
                       ],
                     ),
-                    Icon(Icons.account_circle_outlined, color: Colors.white),
+                    const Icon(Icons.account_circle_outlined, color: Colors.white),
                   ],
                 ),
               ),

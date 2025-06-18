@@ -31,7 +31,7 @@ class ClockInOutOptions extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           Row(
-            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _ModeOption(
                 icon: Icons.fingerprint,
@@ -82,7 +82,7 @@ class _ModeOption extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal:20, vertical: 0),
+        padding: EdgeInsets.symmetric(horizontal:0, vertical: 0),
         child: Column(
           children: [
             Icon(icon, color: iconColor, size: 48),

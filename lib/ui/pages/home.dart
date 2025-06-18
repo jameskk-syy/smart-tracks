@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
-import 'package:nusuf/ui/pages/beneficiary_details.dart';
+import 'package:nusuf/ui/pages/beneficiaries/beneficiary_details.dart';
 
 class HomePage extends StatefulWidget {
   final String username;
   final String location;
+  final  int beneficiaryCount;
   final int projectCount;
 
   const HomePage({
     super.key,
     required this.username,
+    required this.beneficiaryCount,
     required this.location,
-    required this.projectCount, required int beneficiaryCount,
+    required this.projectCount,
   });
 
   @override
@@ -284,7 +286,6 @@ class _BeneficiaryCard extends StatelessWidget {
   final String name;
   final String location;
   final String id;
-
   const _BeneficiaryCard({
     super.key,
     required this.name,

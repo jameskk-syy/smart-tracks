@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:http/http.dart';
 import 'package:meta/meta.dart';
-import 'package:nusuf/domain/repositories/beneficiaries.dart';
+import 'package:nusuf/domain/repositories/Beneficiary/beneficiaries.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/beneficiary_all.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/single_benifical.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/villagecountrespo.dart';

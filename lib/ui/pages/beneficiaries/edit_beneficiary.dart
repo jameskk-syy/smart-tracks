@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:nusuf/data/models/beneficiarydata.dart';
-import 'package:nusuf/ui/pages/finger_enroll.dart';
+import 'package:nusuf/ui/pages/Enrollment/finger_enroll.dart';
 
 class EditBeneficiaryPage extends StatefulWidget {
   final BeneficiaryEntity data;
@@ -82,15 +82,18 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
+                children: [
                   Row(
                     children: [
-                      Icon(
-                        Icons.arrow_back_ios_new_outlined,
-                        color: Colors.white,
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_outlined,
+                          color: Colors.white,
+                        ),
                       ),
-                      SizedBox(width: 12),
-                      Text(
+                      const SizedBox(width: 12),
+                      const Text(
                         "Beneficiaries",
                         style: TextStyle(
                           fontSize: 18,
@@ -100,7 +103,7 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                       ),
                     ],
                   ),
-                  Row(
+                  const Row(
                     children: [
                       Icon(Icons.notifications_none, color: Colors.white),
                       SizedBox(width: 12),

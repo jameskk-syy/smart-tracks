@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:nusuf/ui/pages/beneficiaries/beneficiaries_list.dart';
 import 'package:nusuf/ui/pages/home.dart';
-import 'package:nusuf/ui/pages/projects.dart';
+import 'package:nusuf/ui/pages/projects/projects.dart';
 import 'package:nusuf/ui/pages/settings.dart';
 import 'package:nusuf/ui/widgets/app_bar.dart';
 import 'package:nusuf/ui/widgets/customdrawer.dart';
@@ -21,12 +22,16 @@ class _DashboardPageState extends State<DashboardPage> {
       beneficiaryCount: 50,
       projectCount: 10,
     ),
-    const Center(child: Text('Beneficiaries Page')),
+    BeneficiariesList(
+      projectCount: 23, 
+      beneficiaryCount: 50000000, 
+      location: 'Makerere University',
+      username: 'Eric',
+      
+    ),
     ProjectPage(
       username: 'Erick Nansubuga',
       location: 'Makerere University',
-      beneficiaryCount: 50000000,
-      projectCount: 23,
     ),
    SettingsPage(),
   ];

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
-import 'package:nusuf/ui/pages/success_enroll.dart';
+import 'package:nusuf/ui/pages/Enrollment/success_enroll.dart';
 
 class CaptureImagePage extends StatefulWidget {
   final String bodyStatus;
@@ -89,15 +89,18 @@ class _CaptureImagePageState extends State<CaptureImagePage> {
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: const [
+                      children: [
                         Row(
                           children: [
-                            Icon(
+                           GestureDetector(
+                            onTap: ()=> Navigator.pop(context),
+                            child: const Icon(
                               Icons.arrow_back_ios_new_outlined,
                               color: Colors.white,
                             ),
-                            SizedBox(width: 12),
-                            Text(
+                          ),
+                            const SizedBox(width: 12),
+                            const Text(
                               "Beneficiaries",
                               style: TextStyle(
                                 fontSize: 18,
@@ -107,7 +110,7 @@ class _CaptureImagePageState extends State<CaptureImagePage> {
                             ),
                           ],
                         ),
-                        Icon(
+                        const Icon(
                           Icons.account_circle_outlined,
                           color: Colors.white,
                         ),

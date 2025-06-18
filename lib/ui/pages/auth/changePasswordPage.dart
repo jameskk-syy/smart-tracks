@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:nusuf/ui/widgets/app_bar.dart';
+import 'package:nusuf/ui/widgets/app_bar_custom.dart';
 import 'package:nusuf/ui/widgets/customdrawer.dart';
 
 class ChangePasswordPage extends StatelessWidget {
@@ -13,7 +14,7 @@ class ChangePasswordPage extends StatelessWidget {
     const primaryRed = Color(0xFFB40001);
 
     return Scaffold(
-      appBar: const CustomAppBar(),
+      appBar: const CustomAppBar2(),
       drawer: CustomDrawer(onItemTap: (int) {}),
       body: Padding(
         padding: const EdgeInsets.all(20.0),

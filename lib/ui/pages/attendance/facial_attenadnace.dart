@@ -38,15 +38,18 @@ class _FacialAttendanceState extends State<FacialAttendance> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
+                children: [
                   Row(
                     children: [
-                      Icon(
-                        Icons.arrow_back_ios_new_outlined,
-                        color: Colors.white,
-                      ),
-                      SizedBox(width: 12),
-                      Text(
+                      GestureDetector(
+                            onTap: ()=> Navigator.pop(context),
+                            child: const Icon(
+                              Icons.arrow_back_ios_new_outlined,
+                              color: Colors.white,
+                            ),
+                          ),
+                      const SizedBox(width: 12),
+                      const Text(
                         "Beneficiaries",
                         style: TextStyle(
                           fontSize: 18,
@@ -56,7 +59,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                       ),
                     ],
                   ),
-                  Icon(Icons.account_circle_outlined, color: Colors.white),
+                  const Icon(Icons.account_circle_outlined, color: Colors.white),
                 ],
               ),
             ),
