@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:nusuf/ui/pages/Enrollment/facial_enroll.dart';
 
 class FingerPrintAttendance extends StatefulWidget {
-  const FingerPrintAttendance({Key? key}) : super(key: key);
+  final  String idNumber;
+  final int projectId;
+  const FingerPrintAttendance({Key? key, required this.idNumber, required this.projectId}) : super(key: key);
 
   @override
   State<FingerPrintAttendance> createState() => _FingerPrintAttendanceState();

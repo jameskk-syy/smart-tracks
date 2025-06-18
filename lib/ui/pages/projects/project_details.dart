@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:nusuf/data/models/beneficiary.dart';
+import 'package:nusuf/data/beneficiaries/beneficiary.dart';
 import 'package:nusuf/ui/widgets/clock_mode.dart';
 
 class ProjectDetailsPage extends StatefulWidget {
-  final int projectId;
+  final String projectId;
+  final int id;
   final String location;
   final String projectName;
   final List<Beneficiary> beneficiariesList;
@@ -11,6 +12,7 @@ class ProjectDetailsPage extends StatefulWidget {
   const ProjectDetailsPage({
     super.key,
     required this.projectId,
+    required this.id,
     required this.beneficiariesList,
     required this.location,
     required this.projectName,
@@ -34,14 +36,12 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
   void _onSearchChanged() {
     final query = _searchController.text.toLowerCase();
     setState(() {
-      _filteredList =
-          widget.beneficiariesList.where((beneficiary) {
-            final fullName =
-                "${beneficiary.firstName} ${beneficiary.lastName}"
-                    .toLowerCase();
-            final idNumber = beneficiary.idNumber.toLowerCase();
-            return fullName.contains(query) || idNumber.contains(query);
-          }).toList();
+      _filteredList = widget.beneficiariesList.where((beneficiary) {
+        final fullName =
+            "${beneficiary.firstName} ${beneficiary.lastName}".toLowerCase();
+        final idNumber = beneficiary.idNumber.toLowerCase();
+        return fullName.contains(query) || idNumber.contains(query);
+      }).toList();
     });
   }
 
@@ -51,14 +51,17 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     super.dispose();
   }
 
-  void _showBottomSheet(BuildContext context) {
+  void _showBottomSheet(BuildContext context, {String? idNumber}) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       isScrollControlled: true,
-      builder: (context) => ClockInOutOptions(projectId: widget.projectId),
+      builder: (context) => ClockInOutOptions(
+        projectId: widget.id,
+        idNumber: idNumber,
+      ),
     );
   }
 
@@ -170,7 +173,8 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
                             onPressed: () => _showBottomSheet(context),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: primaryColor,
-                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 10, horizontal: 10),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
@@ -200,7 +204,8 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
                             onPressed: () => _showBottomSheet(context),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: yellowColor,
-                              padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 10),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 10, horizontal: 10),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
@@ -262,8 +267,12 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
                               return StaffCard(
                                 name:
                                     "${beneficiary.firstName} ${beneficiary.lastName}",
-                                location: beneficiary.village,
+                                location: widget.location,
                                 id: beneficiary.idNumber,
+                                onTap: () => _showBottomSheet(
+                                  context,
+                                  idNumber: beneficiary.idNumber,
+                                ),
                               );
                             },
                           ),
@@ -280,50 +289,49 @@ class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
     );
   }
 }
-
 class StaffCard extends StatelessWidget {
   final String name;
   final String location;
   final String id;
+  final VoidCallback onTap;
 
   const StaffCard({
     super.key,
     required this.name,
     required this.location,
     required this.id,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFFB40001);
 
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Container(width: 3, height: 40, color: primaryColor),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    "From: $location",
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
-                ],
+    return GestureDetector(
+      onTap: onTap,
+      child: Card(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        color: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              Container(width: 3, height: 40, color: primaryColor),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: const TextStyle(fontSize: 14)),
+                    const SizedBox(height: 4),
+                    Text("From: $location",
+                        style: TextStyle(color: Colors.grey.shade600)),
+                  ],
+                ),
               ),
-            ),
-            Text("ID: $id", style: const TextStyle(color: primaryColor)),
-          ],
+              Text("ID: $id", style: const TextStyle(color: primaryColor)),
+            ],
+          ),
         ),
       ),
     );

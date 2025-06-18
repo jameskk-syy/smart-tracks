@@ -1,4 +1,4 @@
-import 'package:nusuf/data/models/projects/project.dart';
+import 'package:nusuf/data/projects/project.dart';
 
 class ProjectResponse {
   final List<Project> entity;

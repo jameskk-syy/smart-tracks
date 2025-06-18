@@ -1,4 +1,4 @@
-import 'package:nusuf/data/models/beneficiary.dart';
+import 'package:nusuf/data/beneficiaries/beneficiary.dart';
 
 class Project {
   final int id;
@@ -6,6 +6,7 @@ class Project {
   final String? projectDescription;
   final String startDate;
   final String endDate;
+  final String? projectId;
   final String villageName;
   final double dailyRate;
   final double budget;
@@ -18,6 +19,7 @@ class Project {
     required this.projectName,
     this.projectDescription,
     required this.startDate,
+    this.projectId,
     required this.endDate,
     required this.villageName,
     required this.dailyRate,
@@ -31,11 +33,12 @@ class Project {
     return Project(
       id: json['id'],
       projectName: json['projectName'],
-      projectDescription: json['projectDescription'],
+      projectDescription: json['projectDescription'] ?? "NA",
       startDate: json['startDate'],
       endDate: json['endDate'],
       villageName: json['villageName'],
       dailyRate: json['dailyRate'],
+      projectId: json['projectId'],
       budget: json['budget'],
       beneficiaryIds: List<int>.from(json['beneficiaryIds'] ?? []),
       beneficiaryCount: json['beneficiaryCount'],

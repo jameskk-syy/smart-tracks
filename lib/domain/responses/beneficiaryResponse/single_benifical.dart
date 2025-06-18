@@ -1,5 +1,5 @@
-import 'package:nusuf/data/models/beneficiary.dart';
-import 'package:nusuf/data/models/beneficiarydata.dart';
+import 'package:nusuf/data/beneficiaries/beneficiary.dart';
+import 'package:nusuf/data/beneficiaries/beneficiarydata.dart';
 
 class BeneficiarySingleResponse {
   final String message;

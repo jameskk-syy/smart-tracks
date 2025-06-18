@@ -1,4 +1,4 @@
- import 'package:nusuf/data/models/beneficiary.dart';
+ import 'package:nusuf/data/beneficiaries/beneficiary.dart';
 class BeneficiaryResponse {
   final String message;
   final List<Beneficiary> entity; 

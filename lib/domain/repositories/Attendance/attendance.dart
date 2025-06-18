@@ -10,7 +10,7 @@ class AttendanceRepositorys {
   ) async {
     try {
       final url = Uri.parse(
-        "http://197.155.71.138:9571/api/v1/beneficiary/get-beneficiaries-by-village?village=Bulindo",
+        "${ApiConstants.baseUrl}/beneficiary/get-beneficiaries-by-village?village=Bulindo",
       );
 
       final response = await http.get(
@@ -35,7 +35,7 @@ class AttendanceRepositorys {
   ) async {
     try {
       final url = Uri.parse(
-        "http://197.155.71.138:9571/api/v1/attendance/get-attendance-per-project/3",
+        "${ApiConstants.baseUrl}/attendance/get-attendance-by-village/bulindo",
       );
 
       final response = await http.get(

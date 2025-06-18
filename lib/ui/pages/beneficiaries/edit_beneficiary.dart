@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:nusuf/data/models/beneficiarydata.dart';
+import 'package:nusuf/data/beneficiaries/beneficiarydata.dart';
 import 'package:nusuf/ui/pages/Enrollment/finger_enroll.dart';
 
 class EditBeneficiaryPage extends StatefulWidget {

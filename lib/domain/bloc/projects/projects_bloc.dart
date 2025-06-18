@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
-import 'package:nusuf/data/models/projects/project.dart';
+import 'package:nusuf/data/projects/project.dart';
 import 'package:nusuf/domain/repositories/projects/projects.dart';
 import 'package:nusuf/domain/responses/projects/project_response.dart';
 
@@ -26,8 +26,8 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
 
     emit(ProjectsLoaded(
       projects: response,
-      count: countResponse.count,
-      villageName: countResponse.villageName,
+      count: countResponse.projectCount ?? 0,
+      villageName: countResponse.villageName ?? '',
   
     ));
   } catch (e) {
