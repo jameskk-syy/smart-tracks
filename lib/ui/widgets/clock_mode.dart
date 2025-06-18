@@ -5,7 +5,8 @@ import 'package:nusuf/ui/pages/attendance/id_identification.dart';
 
 
 class ClockInOutOptions extends StatelessWidget {
-  const ClockInOutOptions({super.key});
+  final  int  projectId;
+  const ClockInOutOptions({super.key, required this.projectId});
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +53,7 @@ class ClockInOutOptions extends StatelessWidget {
                 icon: Icons.credit_card,
                 label: 'Beneficiary\nID Number\nSearch',
                 onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (context) => const BeneficiaryIdentification()));
+                    Navigator.push(context, MaterialPageRoute(builder: (context) => BeneficiaryIdentification(projectId: projectId.toString())));
                 },
               ),
             ],

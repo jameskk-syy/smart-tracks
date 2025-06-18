@@ -1,0 +1,34 @@
+import 'dart:async';
+
+import 'package:bloc/bloc.dart';
+import 'package:meta/meta.dart';
+import 'package:nusuf/domain/repositories/Attendance/attendance.dart';
+import 'package:nusuf/domain/responses/attendance/attendenance.dart';
+import 'package:nusuf/ui/pages/attendance/id_identification.dart';
+
+part 'attendance_event.dart';
+part 'attendance_state.dart';
+
+class AttendanceBlocs extends Bloc<AttendanceEvents, AttendanceStates> {
+  AttendanceBlocs() : super(AttendanceInitial()) {
+    on<AttendanceEvents>(attendanceEvents);
+       on<GetAllAtendance>(getAllAtendance);
+  }
+ 
+  
+
+  FutureOr<void> attendanceEvents(AttendanceEvents event, Emitter<AttendanceStates> emit) {
+
+  }
+
+  FutureOr<void> getAllAtendance(GetAllAtendance event, Emitter<AttendanceStates> emit) async{
+    emit(AttendanceLoadingState());
+    try {
+      final  response =  await  AttendanceRepositorys.getAttedanceByProjectId("3");
+      emit(AttendanceLoadedState(response: response));
+    } catch (e) {
+      emit(AttendanceErrorState(error: "failed to  fetch  attendance records"));
+    }
+
+  }
+}
