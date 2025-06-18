@@ -1,20 +1,77 @@
 import 'package:flutter/material.dart';
+import 'package:nusuf/data/models/beneficiary.dart';
 import 'package:nusuf/ui/widgets/clock_mode.dart';
 
-class ProjectDetailsPage extends StatelessWidget {
-  const ProjectDetailsPage({super.key});
+class ProjectDetailsPage extends StatefulWidget {
+  final int projectId;
+  final String location;
+  final String projectName;
+  final List<Beneficiary> beneficiariesList;
+
+  const ProjectDetailsPage({
+    super.key,
+    required this.projectId,
+    required this.beneficiariesList,
+    required this.location,
+    required this.projectName,
+  });
+
+  @override
+  State<ProjectDetailsPage> createState() => _ProjectDetailsPageState();
+}
+
+class _ProjectDetailsPageState extends State<ProjectDetailsPage> {
+  final TextEditingController _searchController = TextEditingController();
+  List<Beneficiary> _filteredList = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _filteredList = widget.beneficiariesList;
+    _searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    final query = _searchController.text.toLowerCase();
+    setState(() {
+      _filteredList =
+          widget.beneficiariesList.where((beneficiary) {
+            final fullName =
+                "${beneficiary.firstName} ${beneficiary.lastName}"
+                    .toLowerCase();
+            final idNumber = beneficiary.idNumber.toLowerCase();
+            return fullName.contains(query) || idNumber.contains(query);
+          }).toList();
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _showBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      isScrollControlled: true,
+      builder: (context) => ClockInOutOptions(projectId: widget.projectId),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFFB40001);
     const yellowColor = Color(0xFFFEC200);
-    const cardBackground = Color(0xFFFCECEC); // Light pinkish card background
+    const cardBackground = Color(0xFFFCECEC);
 
     return Scaffold(
-      backgroundColor: primaryColor, // Red header background
+      backgroundColor: primaryColor,
       body: Column(
         children: [
-          // AppBar section
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
@@ -24,12 +81,12 @@ class ProjectDetailsPage extends StatelessWidget {
                   Row(
                     children: [
                       GestureDetector(
-                            onTap: ()=> Navigator.pop(context),
-                            child: const Icon(
-                              Icons.arrow_back_ios_new_outlined,
-                              color: Colors.white,
-                            ),
-                          ),
+                        onTap: () => Navigator.pop(context),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_outlined,
+                          color: Colors.white,
+                        ),
+                      ),
                       const SizedBox(width: 12),
                       const Text(
                         "Projects",
@@ -52,8 +109,6 @@ class ProjectDetailsPage extends StatelessWidget {
               ),
             ),
           ),
-
-          // Main content - White content area with rounded corners
           Expanded(
             child: Container(
               width: double.infinity,
@@ -66,33 +121,33 @@ class ProjectDetailsPage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Project Info + NUSAF logo
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text(
+                            children: [
+                              const SizedBox(height: 12),
+                              const Text(
                                 "Project Details",
                                 style: TextStyle(color: Colors.grey),
                               ),
-                              SizedBox(height: 4),
+                              const SizedBox(height: 4),
                               Text(
-                                "GULU002/2025/2026",
-                                style: TextStyle(
+                                widget.projectId.toString(),
+                                style: const TextStyle(
                                   color: primaryColor,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               Text(
-                                "Oporot Tree Planting",
-                                style: TextStyle(fontSize: 16),
+                                widget.projectName,
+                                style: const TextStyle(fontSize: 16),
                               ),
                               Text(
-                                "Oporot Ward, Patongo T/C\nF/Y 2025/2026",
-                                style: TextStyle(
+                                widget.location,
+                                style: const TextStyle(
                                   color: Colors.grey,
                                   fontSize: 10,
                                 ),
@@ -108,110 +163,74 @@ class ProjectDetailsPage extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 16),
-
-                    // Clock In/Out Buttons
                     Row(
                       children: [
                         Expanded(
                           child: ElevatedButton(
+                            onPressed: () => _showBottomSheet(context),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: primaryColor,
-                              padding: const EdgeInsets.symmetric(vertical: 18),
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
                             ),
-                            onPressed: () {
-                              showModalBottomSheet(
-                                context: context,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: const [
+                                Icon(
+                                  Icons.access_time,
+                                  color: yellowColor,
+                                  size: 30,
+                                ),
+                                Text(
+                                  "Clock In",
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 16,
                                   ),
                                 ),
-                                isScrollControlled: true,
-                                builder: (context) => const ClockInOutOptions(),
-                              );
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.only(left: 20, right: 20),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: const [
-                                  Icon(
-                                    Icons.access_time,
-                                    color: yellowColor,
-                                    size: 30,
-                                  ),
-                                  Text(
-                                    "Clock In",
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: ElevatedButton(
+                            onPressed: () => _showBottomSheet(context),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: yellowColor,
-                              padding: const EdgeInsets.symmetric(vertical: 18),
+                              padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 10),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(6),
                               ),
                             ),
-                            onPressed: () {
-                              showModalBottomSheet(
-                                context: context,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: const [
+                                Icon(
+                                  Icons.access_time,
+                                  color: Colors.red,
+                                  size: 30,
+                                ),
+                                Text(
+                                  "Clock Out",
+                                  style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 16,
                                   ),
                                 ),
-                                isScrollControlled: true,
-                                builder: (context) => const ClockInOutOptions(),
-                              );
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.only(left: 20, right: 20),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: const [
-                                  Icon(
-                                    Icons.access_time,
-                                    color: Colors.red,
-                                    size: 30,
-                                  ),
-                                  Text(
-                                    "Clock Out",
-                                    style: TextStyle(
-                                      color: Colors.black,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                              ],
                             ),
                           ),
                         ),
                       ],
                     ),
-
                     const SizedBox(height: 24),
-
-                    // Project Staff Section
                     const Text(
                       "Project Staff",
                       style: TextStyle(fontWeight: FontWeight.bold),
                     ),
-
                     const SizedBox(height: 8),
                     Container(
                       decoration: BoxDecoration(
@@ -221,32 +240,30 @@ class ProjectDetailsPage extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       child: Column(
                         children: [
-                          // Search bar
                           TextField(
+                            controller: _searchController,
                             decoration: InputDecoration(
-                              hintText: "Search Beneficiary",
+                              hintText: "Search by Name or ID",
                               suffixIcon: const Icon(Icons.search),
                               filled: true,
                               fillColor: Colors.white,
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
                                 borderSide: BorderSide.none,
                               ),
                             ),
                           ),
-                          // List of staff
                           ListView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            itemCount: 5,
+                            itemCount: _filteredList.length,
                             itemBuilder: (context, index) {
-                              return const StaffCard(
-                                name: 'Kevin Ssalongo',
-                                location: 'Gulu County, Gulu District',
-                                id: '67524315',
+                              final beneficiary = _filteredList[index];
+                              return StaffCard(
+                                name:
+                                    "${beneficiary.firstName} ${beneficiary.lastName}",
+                                location: beneficiary.village,
+                                id: beneficiary.idNumber,
                               );
                             },
                           ),
@@ -281,13 +298,13 @@ class StaffCard extends StatelessWidget {
     const primaryColor = Color(0xFFB40001);
 
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: 4),
       color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
           children: [
-            Container(width: 3, height: 50, color: primaryColor),
+            Container(width: 3, height: 40, color: primaryColor),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

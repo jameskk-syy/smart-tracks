@@ -1,86 +1,137 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nusuf/domain/bloc/attendance/attendance_bloc.dart';
 
-import 'package:flutter/material.dart';
 
-class AttendanceList extends StatelessWidget {
+class AttendanceList extends StatefulWidget {
   const AttendanceList({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    const primaryColor = Color(0xFFB40001);
-    
+  State<AttendanceList> createState() => _AttendanceListState();
+}
 
+class _AttendanceListState extends State<AttendanceList> {
+  static const primaryColor = Color(0xFFB40001);
+  final AttendanceBlocs _attendanceBlocs = AttendanceBlocs();
+
+  @override
+  void initState() {
+    super.initState();
+    _attendanceBlocs.add(GetAllAtendance());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Top section (non-scrollable)
-            Padding(
-              padding: const EdgeInsets.all(16),
+      body: BlocConsumer<AttendanceBlocs, AttendanceStates>(
+        bloc: _attendanceBlocs,
+        listenWhen: (previous, current) => current is AttendanceActionState,
+        buildWhen: (previous, current) => current is! AttendanceActionState,
+        listener: (context, state) {},
+        builder: (context, state) {
+          if (state is AttendanceLoadingState) {
+            return const Center(child: CircularProgressIndicator());
+          }
+
+          if (state is AttendanceLoadedState) {
+            final data = state.response.entity;
+
+            return SafeArea(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "Attendants",
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: primaryColor,
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          "Attendants",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: primaryColor,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          "View clock in and clock out time",
+                          style: TextStyle(fontSize: 14, color: Colors.black87),
+                        ),
+                        const Divider(
+                          color: Colors.grey,
+                          thickness: 1,
+                          height: 24,
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: const [
+                            Row(
+                              children: [
+                                Icon(Icons.location_on, color: primaryColor),
+                                SizedBox(width: 4),
+                                Text(
+                                  "Location:",
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              "Makerere University",
+                              style: TextStyle(fontSize: 14),
+                            ),
+                          ],
+                        ),
+                        const Divider(
+                          color: Colors.grey,
+                          thickness: 1,
+                          height: 12,
+                        ),
+                        const SizedBox(height: 6),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    "View clock in and clock out time",
-                    style: TextStyle(fontSize: 14, color: Colors.black87),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: data.length,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemBuilder: (context, index) {
+                        final attendee = data[index];
+                        return AttendanceCard(
+                          id: attendee.idNumber,
+                          name: attendee.beneficiaryName,
+                          clockIn: formatTime(attendee.checkInTime),
+                          clockOut: formatTime(attendee.checkOutTime),
+                        );
+                      },
+                    ),
                   ),
-                  const Divider(color: Colors.grey, thickness: 1, height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
-                      Row(
-                        children: [
-                          Icon(Icons.location_on, color: primaryColor),
-                          SizedBox(width: 4),
-                          Text(
-                            "Location:",
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(width: 6),
-                      Text("Makerere University", style: TextStyle(fontSize: 14)),
-                    ],
-                  ),
-                  const Divider(color: Colors.grey, thickness: 1, height: 12),
-                  const SizedBox(height: 6),
                 ],
               ),
-            ),
+            );
+          }
 
-            // Scrollable ListView
-            Expanded(
-              child: ListView.builder(
-                itemCount: 20,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemBuilder: (context, index) {
-                  return const AttendanceCard(
-                    id: "67524315",
-                    name: "Kevin Ssalongo",
-                    clockIn: "08:30AM",
-                    clockOut: "05:30PM",
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+          if (state is AttendanceErrorState) {
+            return Center(child: Text("Error: ${state.error}"));
+          }
+
+          return const Center(child: Text("No data available."));
+        },
       ),
     );
+  }
+
+  String formatTime(int timestamp) {
+    final dt = DateTime.fromMillisecondsSinceEpoch(timestamp);
+    final hour = dt.hour % 12 == 0 ? 12 : dt.hour % 12;
+    final minute = dt.minute.toString().padLeft(2, '0');
+    final suffix = dt.hour >= 12 ? 'PM' : 'AM';
+    return '$hour:$minute $suffix';
   }
 }
 
@@ -139,7 +190,7 @@ class AttendanceCard extends StatelessWidget {
               Column(
                 children: [
                   const Text(
-                    "CLOCK IN: ",
+                    "CLOCK IN:",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
@@ -155,7 +206,7 @@ class AttendanceCard extends StatelessWidget {
               Column(
                 children: [
                   const Text(
-                    "CLOCK OUT: ",
+                    "CLOCK OUT:",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 12,

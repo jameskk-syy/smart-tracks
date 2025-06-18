@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nusuf/data/models/beneficiary.dart';
 import 'package:nusuf/data/models/projects/project.dart';
 import 'package:nusuf/domain/bloc/projects/projects_bloc.dart';
 import 'package:nusuf/ui/pages/projects/project_details.dart';
@@ -160,7 +161,9 @@ class _ProjectPageState extends State<ProjectPage> {
                               return _ProjectCard(
                                 name: project.projectName,
                                 location: project.villageName,
+                                projectId: project.id,
                                 id: "ID: ${project.id}",
+                                beneficiariesList: project.beneficiaries,
                                 beneficiaries: project.beneficiaryCount,
                               );
                             },
@@ -256,6 +259,8 @@ class _ProjectCard extends StatelessWidget {
   final String name;
   final String location;
   final String id;
+  final  int projectId;
+  final List<Beneficiary> beneficiariesList;
   final int beneficiaries;
 
   const _ProjectCard({
@@ -263,7 +268,9 @@ class _ProjectCard extends StatelessWidget {
     required this.name,
     required this.location,
     required this.id,
-    required this.beneficiaries,
+    required this.projectId,
+    required this.beneficiaries, 
+    required this.beneficiariesList,
   }) : super(key: key);
 
   @override
@@ -274,7 +281,7 @@ class _ProjectCard extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => ProjectDetailsPage()),
+          MaterialPageRoute(builder: (context) => ProjectDetailsPage(projectId: projectId,beneficiariesList:beneficiariesList, location: location, projectName: name)),
         );
       },
       child: Card(
