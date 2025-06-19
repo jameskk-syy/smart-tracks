@@ -51,5 +51,12 @@ class VerifyFacialImageEvent extends BeneficiaryEvent {
     required this.referenceImageBase64,
   });
 }
+final class MarkAttendanceEvent extends BeneficiaryEvent{
+  final int projectId;
+  final String idNumber;
+
+  MarkAttendanceEvent({required this.projectId, required this.idNumber});
+}
+
 
 

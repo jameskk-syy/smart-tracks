@@ -18,20 +18,20 @@ class _DashboardPageState extends State<DashboardPage> {
   final List<Widget> _bottomPages = [
     HomePage(
       username: 'Erick Nansubuga',
-      location: 'Wakiso/Bulindo',
+      location: 'Wakiso, Bulindo',
       beneficiaryCount: 50,
       projectCount: 10,
     ),
     BeneficiariesList(
       projectCount: 23, 
       beneficiaryCount: 50000000, 
-      location: 'Wakiso/Bulindo',
+      location: 'Wakiso, Bulindo',
       username: 'Eric',
       
     ),
     ProjectPage(
       username: 'Erick Nansubuga',
-      location: 'Wakiso/Bulindo',
+      location: 'Wakiso, Bulindo',
     ),
    SettingsPage(),
   ];

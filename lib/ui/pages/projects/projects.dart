@@ -165,7 +165,7 @@ class _ProjectPageState extends State<ProjectPage> {
                                         ? project.villageName!
                                         : 'NA',
                                 projectId: project.projectId ?? '',
-                                id:project.id,
+                                id: project.id,
                                 beneficiariesList: project.beneficiaries,
                                 beneficiaries: project.beneficiaryCount,
                               );
@@ -306,30 +306,48 @@ class _ProjectCard extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 3,
-                    height: 50,
-                    color: const Color(0xFFFEC200),
-                  ),
-                  const SizedBox(width: 8),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        projectId,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: primaryColor,
-                        ),
+              Flexible(
+                flex: 3,
+                child: Row(
+                  children: [
+                    Container(
+                      width: 3,
+                      height: 50,
+                      color: const Color(0xFFFEC200),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            projectId,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: primaryColor,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                          Text(
+                            name,
+                            style: const TextStyle(fontSize: 14),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                          Text(
+                            location,
+                            style: const TextStyle(fontSize: 12),
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
+                          ),
+                        ],
                       ),
-                      Text(name, style: const TextStyle(fontSize: 14)),
-                      Text(location, style: const TextStyle(fontSize: 12)),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: 10),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [

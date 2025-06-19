@@ -82,7 +82,7 @@ class _AttendanceListState extends State<AttendanceList> {
                             ),
                             SizedBox(width: 6),
                             Text(
-                              "Wakiso/Bulindo",
+                              "Wakiso, Bulindo",
                               style: TextStyle(fontSize: 14),
                             ),
                           ],

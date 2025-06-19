@@ -43,4 +43,5 @@ class BeneficiarySubmissionFailure extends BeneficiaryActionState {
 class VerifyFacialImageSuccessState extends BeneficiaryActionState {}
 
 class VerifyFacialImageFailedState extends BeneficiaryActionState {}
+class MarkFacialImageFailedState extends BeneficiaryActionState {}
 

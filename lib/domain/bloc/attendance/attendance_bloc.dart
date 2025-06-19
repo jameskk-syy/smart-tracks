@@ -12,7 +12,8 @@ part 'attendance_state.dart';
 class AttendanceBlocs extends Bloc<AttendanceEvents, AttendanceStates> {
   AttendanceBlocs() : super(AttendanceInitial()) {
     on<AttendanceEvents>(attendanceEvents);
-       on<GetAllAtendance>(getAllAtendance);
+    on<GetAllAtendance>(getAllAtendance);
+    on<MarkAttendanceEvent>(markAttendance);
   }
  
   
@@ -30,5 +31,13 @@ class AttendanceBlocs extends Bloc<AttendanceEvents, AttendanceStates> {
       emit(AttendanceErrorState(error: "failed to  fetch  attendance records"));
     }
 
+  }
+  FutureOr<void> markAttendance(MarkAttendanceEvent event, Emitter<AttendanceStates> emit) async {
+    emit(AttendanceLoadingState());
+    try {
+      final  response  = await AttendanceRepositorys.markAttendance(projectId: event.projectId, idNumber: event.idNumber);
+    } catch (e) {
+      emit(AttendanceErrorState(error: "failed  to   mark  attendance"));
+    }
   }
 }

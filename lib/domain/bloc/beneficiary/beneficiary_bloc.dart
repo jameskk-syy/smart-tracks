@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:http/http.dart';
 import 'package:meta/meta.dart';
+import 'package:nusuf/domain/repositories/Attendance/attendance.dart';
 import 'package:nusuf/domain/repositories/Beneficiary/beneficiaries.dart';
 import 'package:nusuf/domain/repositories/verification/verification.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/beneficiary_all.dart';
@@ -19,6 +20,7 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
     on<SubmitBeneficiaryData>(_submitBeneficiaryData);
     on<ClassGetBeneficiaryEvent>(_classGetBeneficiaryEvent);
     on<VerifyFacialImageEvent>(_verifyFacialImageEvent);
+    on<MarkAttendanceEvent>(_markAttendanceEvent);
   }
 
   Future<void> _loadData(
@@ -93,9 +95,25 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
     print(event.referenceImageBase64);
     try {
       final  response  =  await VerificationFacial.verifyFace(event.capturedImageBase64, event.referenceImageBase64);
+      if(response.distance <=0.4){
+        emit(VerifyFacialImageSuccessState());
+      }
+      else{
+       emit(VerifyFacialImageFailedState());  
+      }
 
     } catch (e) {
       emit(BeneficiaryError("Failed to verify facial image"));
+    }
+  }
+
+  FutureOr<void> _markAttendanceEvent(MarkAttendanceEvent event, Emitter<BeneficiaryState> emit) async {
+    emit(BeneficiaryLoading());
+    try {
+      final  response  = await AttendanceRepositorys.markAttendance(projectId: event.projectId, idNumber: event.idNumber);
+      emit(MarkFacialImageFailedState());
+    } catch (e) {
+      emit(BeneficiaryError("Failed to mark attendance"));
     }
   }
 }
