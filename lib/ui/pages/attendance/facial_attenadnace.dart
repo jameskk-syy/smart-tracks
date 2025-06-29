@@ -1,12 +1,21 @@
-// ... your imports
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
+import 'package:tflite_flutter/tflite_flutter.dart';
+
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
 import 'package:nusuf/ui/pages/dashboard.dart';
+import 'package:nusuf/ui/services/recognition_service.dart';
+import 'package:top_snackbar_flutter/custom_snack_bar.dart';
+import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
 class FacialAttendance extends StatefulWidget {
   final String idNumber;
@@ -27,65 +36,183 @@ class _FacialAttendanceState extends State<FacialAttendance> {
   File? _capturedImage;
   String? _fetchedImageBase64;
   bool _isVerifying = false;
+  bool _isModelLoaded = false;
+  Interpreter? _interpreter;
 
   @override
   void initState() {
     super.initState();
+    _loadModel();
     _beneficiaryBloc.add(ClassGetBeneficiaryEvent(idNumber: widget.idNumber));
+  }
+
+  Future<void> _loadModel() async {
+    try {
+      _interpreter = await RecognitionService.loadFaceNetModel(
+        'assets/images/mobilefacenet.tflite',
+      );
+      setState(() => _isModelLoaded = true);
+    } catch (e) {
+      debugPrint("❌ Model failed to load: $e");
+    }
   }
 
   Future<void> _captureImage() async {
     final picker = ImagePicker();
     final pickedFile = await picker.pickImage(source: ImageSource.camera);
 
-    if (pickedFile != null) {
-      setState(() {
-        _capturedImage = File(pickedFile.path);
-      });
+    if (pickedFile == null) return;
+
+    final inputImage = InputImage.fromFilePath(pickedFile.path);
+    final faceDetector = FaceDetector(
+      options: FaceDetectorOptions(performanceMode: FaceDetectorMode.accurate),
+    );
+    final faces = await faceDetector.processImage(inputImage);
+
+    if (faces.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("❌ No face detected")));
+      return;
     }
+
+    final face = faces.first.boundingBox;
+    final bytes = await File(pickedFile.path).readAsBytes();
+    final originalImage = img.decodeImage(bytes);
+
+    if (originalImage == null) return;
+
+    final cropped = img.copyCrop(
+      originalImage,
+      x: face.left.toInt().clamp(0, originalImage.width),
+      y: face.top.toInt().clamp(0, originalImage.height),
+      width: face.width.toInt().clamp(
+        1,
+        originalImage.width - face.left.toInt(),
+      ),
+      height: face.height.toInt().clamp(
+        1,
+        originalImage.height - face.top.toInt(),
+      ),
+    );
+
+    final tempDir = await getTemporaryDirectory();
+    final croppedFile = await File(
+      '${tempDir.path}/captured_face.jpg',
+    ).writeAsBytes(img.encodeJpg(cropped));
+
+    setState(() {
+      _capturedImage = croppedFile;
+    });
+
+    await faceDetector.close();
   }
 
-  Future<String> processAndEncodeImage(File imageFile) async {
-    final bytes = await imageFile.readAsBytes();
-    final decoded = img.decodeImage(bytes);
-    if (decoded == null) throw Exception("Failed to decode image");
-
-    final resized = img.copyResize(decoded, width: 300);
-    final compressedJpg = img.encodeJpg(resized, quality: 85);
-    return base64Encode(compressedJpg);
-  }
-
-  void _verifyImages() async {
-    if (_capturedImage == null || _fetchedImageBase64 == null) return;
+  Future<void> _verifyImages() async {
+    if (_capturedImage == null ||
+        _fetchedImageBase64 == null ||
+        _interpreter == null)
+      return;
 
     setState(() => _isVerifying = true);
 
     try {
-      final capturedBase64 = await processAndEncodeImage(_capturedImage!);
+      final capturedBytes = await _capturedImage!.readAsBytes();
+      final fetchedBytes = base64Decode(_fetchedImageBase64!);
 
-      _beneficiaryBloc.add(
-        VerifyFacialImageEvent(
-          projectId: widget.projectId,
-          idNumber: widget.idNumber,
-          capturedImageBase64: capturedBase64,
-          referenceImageBase64: _fetchedImageBase64!,
-        ),
+      final capturedImage = img.decodeImage(capturedBytes);
+      final fetchedImage = img.decodeImage(fetchedBytes);
+
+      if (capturedImage == null || fetchedImage == null)
+        throw Exception("Image decoding failed");
+
+      final resizedCaptured = img.copyResize(
+        capturedImage,
+        width: 112,
+        height: 112,
       );
+      final resizedFetched = img.copyResize(
+        fetchedImage,
+        width: 112,
+        height: 112,
+      );
+
+      final processedCapturedBytes = Uint8List.fromList(
+        img.encodeJpg(resizedCaptured),
+      );
+      final processedFetchedBytes = Uint8List.fromList(
+        img.encodeJpg(resizedFetched),
+      );
+
+      final capturedEmbedding = await RecognitionService.extractEmbedding(
+        interpreter: _interpreter!,
+        imageBytes: processedCapturedBytes,
+      );
+
+      final fetchedEmbedding = await RecognitionService.extractEmbedding(
+        interpreter: _interpreter!,
+        imageBytes: processedFetchedBytes,
+      );
+
+      final similarity = RecognitionService.cosineSimilarity(
+        capturedEmbedding,
+        fetchedEmbedding,
+      );
+
+      print("my  similarity is $similarity");
+
+      if (similarity > 0.7) {
+        _beneficiaryBloc.add(
+          MarkAttendanceEvent(
+            projectId: widget.projectId,
+            idNumber: widget.idNumber,
+          ),
+        );
+        // showTopSnackBar(
+        //   Overlay.of(context),
+        //   CustomSnackBar.success(message: "✅ Face verified successfully"),
+        // );
+        IconSnackBar.show(
+          context,
+          snackBarType: SnackBarType.success,
+          label: "✅ Face verified successfully",
+        );
+      } else {
+        // showTopSnackBar(
+        //   Overlay.of(context),
+        //   CustomSnackBar.error(
+        //     message:
+        //         "❌ Face verification failed (Similarity: ${similarity.toStringAsFixed(3)})",
+        //   ),
+        // );
+
+        IconSnackBar.show(
+          context,
+          snackBarType: SnackBarType.fail,
+          label:
+              "❌ Face verification failed (Similarity: ${similarity.toStringAsFixed(3)})",
+        );
+      }
     } catch (e) {
-      setState(() => _isVerifying = false);
-      ScaffoldMessenger.of(
+      // showTopSnackBar(
+      //   Overlay.of(context),
+      //   CustomSnackBar.error(message: "Verification failed"),
+      // );
+      IconSnackBar.show(
         context,
-      ).showSnackBar(SnackBar(content: Text("Image processing failed: $e")));
+        snackBarType: SnackBarType.fail,
+        label: "Verification failed",
+      );
     }
+
+    setState(() => _isVerifying = false);
   }
 
-  void markAttendance() {
-    _beneficiaryBloc.add(
-      MarkAttendanceEvent(
-        projectId: widget.projectId,
-        idNumber: widget.idNumber,
-      ),
-    );
+  String getLoadStatus() {
+    if (!_isModelLoaded) return "❌ Model not loaded";
+    if (_fetchedImageBase64 == null) return "❌ Fetched image not loaded";
+    if (_capturedImage == null) return "❌ Captured image not loaded";
+    return "✅ Ready for verification";
   }
 
   @override
@@ -97,123 +224,59 @@ class _FacialAttendanceState extends State<FacialAttendance> {
       backgroundColor: redColor,
       body: BlocConsumer<BeneficiaryBloc, BeneficiaryState>(
         bloc: _beneficiaryBloc,
-        listenWhen:
-            (previous, current) =>
-                current is BeneficiaryActionState ||
-                current is BeneficiaryError,
-        buildWhen:
-            (previous, current) =>
-                current is! BeneficiaryActionState &&
-                current is! BeneficiaryError,
         listener: (context, state) {
-          if (state is VerifyFacialImageSuccessState ||
-              state is VerifyFacialImageFailedState) {
-            setState(() => _isVerifying = false);
-            final isSuccess = state is VerifyFacialImageSuccessState;
-
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  isSuccess
-                      ? 'Face verified successfully'
-                      : 'Face verification failed',
-                  style: const TextStyle(color: Colors.white),
-                ),
-                backgroundColor: isSuccess ? Colors.green : Colors.red,
-                behavior: SnackBarBehavior.floating,
-                margin: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
-                duration: const Duration(seconds: 3),
-              ),
-            );
-
-            if(isSuccess){
-             markAttendance();
-             Future.delayed(const Duration(seconds: 1));
-             Navigator.push(context, MaterialPageRoute(builder: (context) => DashboardPage()));
+          if (state is SingleBeneficiaryLoaded) {
+            final rawImage = state.response.entity.image;
+            if (rawImage != null && rawImage.isNotEmpty) {
+              final cleaned = rawImage.trim().replaceAll(RegExp(r'\s+'), '');
+              try {
+                base64Decode(cleaned);
+                setState(() => _fetchedImageBase64 = cleaned);
+              } catch (e) {
+                debugPrint("❌ Invalid base64 image: $e");
+              }
             }
-          }
-
-          if (state is MarkFacialImageFailedState) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  "Attendance Marked successfully",
-                  style: TextStyle(color: Colors.white),
-                ),
-                backgroundColor: Colors.green,
-                behavior: SnackBarBehavior.floating,
-                margin: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                duration: Duration(seconds: 3),
-              ),
+          } else if (state is BeneficiaryError) {
+            showTopSnackBar(
+              Overlay.of(context),
+              CustomSnackBar.error(message: state.message),
             );
-          }
-
-          if (state is BeneficiaryError) {
-            setState(() => _isVerifying = false);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text("Error: ${state.message}"),
-                backgroundColor: Colors.red,
-                behavior: SnackBarBehavior.floating,
-                margin: const EdgeInsets.only(top: 20, left: 16, right: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                duration: const Duration(seconds: 3),
-              ),
+          } else if (state is VerifyFacialImageSuccessState) {
+            showTopSnackBar(
+              Overlay.of(context),
+              CustomSnackBar.success(message: "Attendance marked successfully"),
             );
+            // Navigator.pop(context);
           }
         },
         builder: (context, state) {
-          if (state is SingleBeneficiaryLoaded) {
-            _fetchedImageBase64 ??= state.response.entity.image;
-          }
-
           return Column(
             children: [
-              SafeArea(
+              const SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 24,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => Navigator.pop(context),
-                            child: const Icon(
-                              Icons.arrow_back_ios_new_outlined,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          const Text(
-                            "Beneficiaries",
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const Icon(
-                        Icons.account_circle_outlined,
+                      Icon(
+                        Icons.arrow_back_ios_new_outlined,
                         color: Colors.white,
                       ),
+                      Text(
+                        "Beneficiaries",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      Icon(Icons.account_circle_outlined, color: Colors.white),
                     ],
                   ),
                 ),
               ),
               Expanded(
                 child: Container(
-                  width: double.infinity,
                   decoration: const BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.vertical(
@@ -225,29 +288,20 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (_fetchedImageBase64 != null)
-                              GestureDetector(
-                                onTap: _captureImage,
-                                child:
-                                    _capturedImage == null
-                                        ? Image.asset(
-                                          'assets/images/face.png',
-                                          height: 120,
-                                          width: 120,
-                                        )
-                                        : Image.file(
-                                          _capturedImage!,
-                                          height: 120,
-                                          width: 120,
-                                          fit: BoxFit.cover,
-                                        ),
-                              )
-                            else
-                              const CircularProgressIndicator(),
-                          ],
+                        GestureDetector(
+                          onTap: _captureImage,
+                          child: _capturedImage == null
+                              ? Image.asset(
+                                  'assets/images/face.png',
+                                  height: 120,
+                                  width: 120,
+                                )
+                              : Image.file(
+                                  _capturedImage!,
+                                  height: 120,
+                                  width: 120,
+                                  fit: BoxFit.cover,
+                                ),
                         ),
                         const SizedBox(height: 32),
                         const Text(
@@ -265,13 +319,22 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                           style: TextStyle(fontSize: 14, color: Colors.black54),
                         ),
                         const SizedBox(height: 48),
+                        Text(
+                          getLoadStatus(),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed:
                               (_fetchedImageBase64 == null ||
-                                      _isVerifying ||
-                                      _capturedImage == null)
-                                  ? null
-                                  : _verifyImages,
+                                  _capturedImage == null ||
+                                  !_isModelLoaded ||
+                                  _isVerifying)
+                              ? null
+                              : _verifyImages,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: redColor,
                             minimumSize: const Size.fromHeight(48),
@@ -279,29 +342,26 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                               borderRadius: BorderRadius.circular(6),
                             ),
                           ),
-                          child:
-                              _isVerifying
-                                  ? const Center(
-                                    child: CircularProgressIndicator(
-                                      valueColor: AlwaysStoppedAnimation<Color>(
-                                        yellowColor,
-                                      ),
-                                    ),
-                                  )
-                                  : Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: const [
-                                      Text(
-                                        "Clock In/Out",
-                                        style: TextStyle(color: yellowColor),
-                                      ),
-                                      Icon(
-                                        Icons.arrow_forward_ios_outlined,
-                                        color: yellowColor,
-                                      ),
-                                    ],
+                          child: _isVerifying
+                              ? const CircularProgressIndicator(
+                                  valueColor: AlwaysStoppedAnimation(
+                                    yellowColor,
                                   ),
+                                )
+                              : const Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text(
+                                      "Clock In/Out",
+                                      style: TextStyle(color: yellowColor),
+                                    ),
+                                    Icon(
+                                      Icons.arrow_forward_ios_outlined,
+                                      color: yellowColor,
+                                    ),
+                                  ],
+                                ),
                         ),
                       ],
                     ),

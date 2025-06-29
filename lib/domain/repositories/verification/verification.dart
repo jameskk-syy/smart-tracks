@@ -13,12 +13,14 @@ class VerificationFacial {
         throw Exception("Captured or reference image is missing.");
       }
 
-      final url = Uri.parse("http://3.136.142.78:5001/verify");
+      final url = Uri.parse("http://197.155.71.138:8020/verify");
      
-
+  
+     print("Response Status: ${referenceImage}");
+      print("Response Body: ${capturedImage}");
       final body = jsonEncode({
-        "img1": "data:image/jpeg;base64,$referenceImage",
-        "img2": "data:image/jpeg;base64,$capturedImage",
+        "img1": referenceImage,
+        "img2": capturedImage,
       });
 
       final response = await http.post(

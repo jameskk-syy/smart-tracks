@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
+import 'package:nusuf/Core/Helper/db_helper.dart';
+import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
 import 'package:nusuf/ui/pages/beneficiaries/beneficiary_details.dart';
+import 'package:top_snackbar_flutter/custom_snack_bar.dart';
+import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
 class BeneficiariesList extends StatefulWidget {
   final String username;
   final String location;
-  final  int beneficiaryCount;
+  final int beneficiaryCount;
   final int projectCount;
 
   const BeneficiariesList({
@@ -24,11 +29,50 @@ class BeneficiariesList extends StatefulWidget {
 class _BeneficiariesListState extends State<BeneficiariesList> {
   final BeneficiaryBloc _beneficiaryBloc = BeneficiaryBloc();
   String _searchQuery = "";
-
+  final DbHelper dbHelper = DbHelper();
+  bool isInternetAvailable = false;
   @override
   void initState() {
     super.initState();
-    _beneficiaryBloc.add(LoadBeneficiaryData());
+    checkConnectionAndFetch();
+  }
+
+  void checkConnectionAndFetch() async {
+    bool isConnected = await checkInternetConnection();
+
+    if (isConnected) {
+      setState(() => isInternetAvailable = true);
+      _beneficiaryBloc.add(LoadBeneficiaryData());
+
+      // showTopSnackBar(
+      //   Overlay.of(context),
+      //   CustomSnackBar.success(message: "You are connected to internet"),
+      // );
+    } else {
+      setState(() => isInternetAvailable = false);
+
+      try {
+        final localBeneficiaries = await dbHelper.getAllBeneficiaries();
+        _beneficiaryBloc.add(LoadBeneficiariesFromDb(localBeneficiaries));
+      } catch (e) {
+        // showTopSnackBar(
+        //   Overlay.of(context),
+        //   CustomSnackBar.error(message: "Failed to load offline data: $e"),
+        // );
+
+        IconSnackBar.show(
+          context,
+          snackBarType: SnackBarType.fail,
+          label: "Failed to load offline data",
+        );
+      }
+
+      IconSnackBar.show(
+        context,
+        snackBarType: SnackBarType.fail,
+        label: "No internet connection",
+      );
+    }
   }
 
   @override
@@ -48,64 +92,68 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                "All Beneficiaries",
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: primaryColor,
-                ),
-              ),
-              const SizedBox(height: 4),
-              const Text(
-                "Please select Beneficiary to proceed",
-                style: TextStyle(fontSize: 14),
-              ),
-              const Divider(color: Colors.grey, thickness: 1, height: 12),
-              const SizedBox(height: 12),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Row(
+                    "All Beneficiaries",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: primaryColor,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    "Please select Beneficiary to proceed",
+                    style: TextStyle(fontSize: 14),
+                  ),
+                  const Divider(color: Colors.grey, thickness: 1, height: 12),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Icon(Icons.location_on, color: primaryColor),
-                      SizedBox(width: 4),
+                      const Row(
+                        children: [
+                          Icon(Icons.location_on, color: primaryColor),
+                          SizedBox(width: 4),
+                          Text(
+                            "Location:",
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 6),
                       Text(
-                        "Location:",
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
+                        widget.location,
+                        style: const TextStyle(
                           color: Colors.black,
+                          fontSize: 14,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    widget.location,
-                    style: const TextStyle(color: Colors.black, fontSize: 14),
+                  const Divider(color: Colors.grey, thickness: 1, height: 12),
+                  const SizedBox(height: 16),
+                  Column(
+                    children: [
+                      _StatCard(
+                        title: "Total",
+                        count: widget.projectCount,
+                        color: primaryColor,
+                        title2: 'Projects',
+                      ),
+                      const SizedBox(height: 4),
+                      _StatCard(
+                        title: "Total Payout to",
+                        count: widget.beneficiaryCount,
+                        color: yellowColor,
+                        title2: 'Beneficiaries',
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              const Divider(color: Colors.grey, thickness: 1, height: 12),
-              const SizedBox(height: 16),
-              Column(
-                children: [
-                  _StatCard(
-                    title: "Total",
-                    count: widget.projectCount,
-                    color: primaryColor,
-                    title2: 'Projects',
-                  ),
-                  const SizedBox(height: 4),
-                  _StatCard(
-                    title: "Total Payout to",
-                    count: widget.beneficiaryCount,
-                    color: yellowColor,
-                    title2: 'Beneficiaries',
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
+                  const SizedBox(height: 12),
+
                   /// Search Box & List
                   Container(
                     padding: const EdgeInsets.all(12),
@@ -153,8 +201,8 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
                             builder: (context) {
                               final allBeneficiaries = state.response.entity;
                               final filtered = allBeneficiaries.where((b) {
-                                final fullName =
-                                    "${b.firstName} ${b.lastName}".toLowerCase();
+                                final fullName = "${b.firstName} ${b.lastName}"
+                                    .toLowerCase();
                                 final id = b.idNumber?.toLowerCase() ?? '';
                                 return fullName.contains(_searchQuery) ||
                                     id.contains(_searchQuery);
@@ -191,6 +239,7 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
     );
   }
 }
+
 class _StatCard extends StatelessWidget {
   final String title;
   final String title2;

@@ -57,6 +57,18 @@ final class MarkAttendanceEvent extends BeneficiaryEvent{
 
   MarkAttendanceEvent({required this.projectId, required this.idNumber});
 }
+class LoadBeneficiariesFromDb extends BeneficiaryEvent {
+  final List<Beneficiary> beneficiaries;
+
+  LoadBeneficiariesFromDb(this.beneficiaries);
+}
+class LoadBeneficiaryOffline extends BeneficiaryEvent {
+  final String idNumber;
+
+  LoadBeneficiaryOffline(this.idNumber);
+}
+
+
 
 
 

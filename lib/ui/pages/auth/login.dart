@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nusuf/domain/bloc/auth/bloc/auth_bloc.dart';
 import 'package:nusuf/ui/pages/auth/otp.dart';
+import 'package:nusuf/ui/pages/dashboard.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -31,12 +32,14 @@ class _LoginPageState extends State<LoginPage> {
         isLoading = true;
       });
 
-      _authBloc.add(
-        AuthLoginEvent(
-          username: _usernameController.text.trim(),
-          password: _passwordController.text.trim(),
-        ),
-      );
+       Navigator.push(context, MaterialPageRoute(builder: (context)=> DashboardPage()));
+
+      // _authBloc.add(
+      //   AuthLoginEvent(
+      //     username: _usernameController.text.trim(),
+      //     password: _passwordController.text.trim(),
+      //   ),
+      // );
     }
   }
 

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:nusuf/ui/pages/Enrollment/finger_enroll.dart';
 import 'package:nusuf/ui/pages/beneficiaries/beneficiaries_list.dart';
 import 'package:nusuf/ui/pages/home.dart';
+import 'package:nusuf/ui/pages/projects/project_details.dart';
 import 'package:nusuf/ui/pages/projects/projects.dart';
 import 'package:nusuf/ui/pages/settings.dart';
 import 'package:nusuf/ui/widgets/app_bar.dart';
@@ -33,7 +35,7 @@ class _DashboardPageState extends State<DashboardPage> {
       username: 'Erick Nansubuga',
       location: 'Wakiso, Bulindo',
     ),
-   SettingsPage(),
+    SettingsPage(),
   ];
 
   @override

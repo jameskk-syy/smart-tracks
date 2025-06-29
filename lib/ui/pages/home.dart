@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
+import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
+import 'package:nusuf/Core/Helper/db_helper.dart';
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
+import 'package:nusuf/data/beneficiaries/beneficiary.dart';
 import 'package:nusuf/ui/pages/beneficiaries/beneficiary_details.dart';
+import 'package:top_snackbar_flutter/custom_snack_bar.dart';
+import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
 class HomePage extends StatefulWidget {
   final String username;
   final String location;
-  final  int beneficiaryCount;
+  final int beneficiaryCount;
   final int projectCount;
 
   const HomePage({
@@ -23,12 +29,48 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final BeneficiaryBloc _beneficiaryBloc = BeneficiaryBloc();
+  final DbHelper dbHelper = DbHelper();
+
   String _searchQuery = "";
+  bool isInternetAvailable = false;
 
   @override
   void initState() {
     super.initState();
-    _beneficiaryBloc.add(LoadBeneficiaryData());
+    checkConnectionAndFetch();
+  }
+
+  void checkConnectionAndFetch() async {
+    bool isConnected = await checkInternetConnection();
+
+    if (isConnected) {
+      setState(() => isInternetAvailable = true);
+      _beneficiaryBloc.add(LoadBeneficiaryData());
+
+      // showTopSnackBar(
+      //   Overlay.of(context),
+      //   CustomSnackBar.success(message: "You are connected to internet"),
+      // );
+    } else {
+      setState(() => isInternetAvailable = false);
+
+      try {
+        final localBeneficiaries = await dbHelper.getAllBeneficiaries();
+        _beneficiaryBloc.add(LoadBeneficiariesFromDb(localBeneficiaries));
+      } catch (e) {
+        IconSnackBar.show(
+          context,
+          snackBarType: SnackBarType.fail,
+          label: "Failed to load offline data",
+        );
+      }
+
+      IconSnackBar.show(
+        context,
+        snackBarType: SnackBarType.fail,
+        label: "No internet connection",
+      );
+    }
   }
 
   @override
@@ -187,8 +229,8 @@ class _HomePageState extends State<HomePage> {
                             builder: (context) {
                               final allBeneficiaries = state.response.entity;
                               final filtered = allBeneficiaries.where((b) {
-                                final fullName =
-                                    "${b.firstName} ${b.lastName}".toLowerCase();
+                                final fullName = "${b.firstName} ${b.lastName}"
+                                    .toLowerCase();
                                 final id = b.idNumber?.toLowerCase() ?? '';
                                 return fullName.contains(_searchQuery) ||
                                     id.contains(_searchQuery);

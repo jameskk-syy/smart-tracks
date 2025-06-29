@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
+import 'package:nusuf/Core/Helper/db_helper.dart';
+import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
 import 'package:nusuf/data/beneficiaries/beneficiary.dart';
 import 'package:nusuf/data/projects/project.dart';
 import 'package:nusuf/domain/bloc/projects/projects_bloc.dart';
 import 'package:nusuf/ui/pages/projects/project_details.dart';
+import 'package:top_snackbar_flutter/custom_snack_bar.dart';
+import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
 class ProjectPage extends StatefulWidget {
   final String username;
@@ -20,12 +25,56 @@ class _ProjectPageState extends State<ProjectPage> {
   late ProjectsBloc _projectsBloc;
   TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  final DbHelper dbHelper = DbHelper();
+  bool isInternetAvailable = false;
 
   @override
   void initState() {
     super.initState();
     _projectsBloc = ProjectsBloc();
-    _projectsBloc.add(FetchProjectsAndCount(villageName: "Bulindo"));
+    checkConnectionAndFetch();
+  }
+
+  void checkConnectionAndFetch() async {
+    bool isConnected = await checkInternetConnection();
+
+    if (isConnected) {
+      setState(() => isInternetAvailable = true);
+      _projectsBloc.add(FetchProjectsAndCount(villageName: "Bulindo"));
+
+      // showTopSnackBar(
+      //   Overlay.of(context),
+      //   CustomSnackBar.success(message: "You are connected to internet"),
+      // );
+    } else {
+      setState(() => isInternetAvailable = false);
+
+      try {
+        setState(() => isInternetAvailable = false);
+        _projectsBloc.add(FetchOfflineProjects());
+      } catch (e) {
+        // showTopSnackBar(
+        //   Overlay.of(context),
+        //   CustomSnackBar.error(message: "Failed to load offline data: $e"),
+        // );
+        IconSnackBar.show(
+          context,
+          snackBarType: SnackBarType.fail,
+          label: "Failed to load offline data: $e",
+        );
+      }
+
+      IconSnackBar.show(
+        context,
+        snackBarType: SnackBarType.fail,
+        label: "No internet connection",
+      );
+
+      // showTopSnackBar(
+      //   Overlay.of(context),
+      //   CustomSnackBar.error(message: "No internet connection"),
+      // );
+    }
   }
 
   @override
@@ -59,14 +108,13 @@ class _ProjectPageState extends State<ProjectPage> {
             );
           }
 
-          final filteredProjects =
-              projects
-                  .where(
-                    (p) => p.projectName.toLowerCase().contains(
-                      _searchQuery.toLowerCase(),
-                    ),
-                  )
-                  .toList();
+          final filteredProjects = projects
+              .where(
+                (p) => p.projectName.toLowerCase().contains(
+                  _searchQuery.toLowerCase(),
+                ),
+              )
+              .toList();
 
           return SafeArea(
             child: SingleChildScrollView(
@@ -162,8 +210,8 @@ class _ProjectPageState extends State<ProjectPage> {
                                 name: project.projectName,
                                 location:
                                     (project.villageName?.isNotEmpty ?? false)
-                                        ? project.villageName!
-                                        : 'NA',
+                                    ? project.villageName!
+                                    : 'NA',
                                 projectId: project.projectId ?? '',
                                 id: project.id,
                                 beneficiariesList: project.beneficiaries,
@@ -285,14 +333,13 @@ class _ProjectCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder:
-                (context) => ProjectDetailsPage(
-                  projectId: projectId,
-                  beneficiariesList: beneficiariesList,
-                  id: id,
-                  location: location,
-                  projectName: name,
-                ),
+            builder: (context) => ProjectDetailsPage(
+              projectId: projectId,
+              beneficiariesList: beneficiariesList,
+              id: id,
+              location: location,
+              projectName: name,
+            ),
           ),
         );
       },

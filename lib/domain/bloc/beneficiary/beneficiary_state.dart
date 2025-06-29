@@ -28,7 +28,7 @@ class BeneficiaryError extends BeneficiaryState {
 }
 class BeneficiaryActionState extends BeneficiaryState {
 }
-class SingleBeneficiaryLoaded extends BeneficiaryState {
+class SingleBeneficiaryLoaded extends BeneficiaryActionState {
   final BeneficiarySingleResponse response;
 
   SingleBeneficiaryLoaded(this.response);

@@ -1,11 +1,10 @@
 package com.example.nusuf;
 
-import android.content.ContentValues;
-import android.content.Context;
+import android.content.*;
 import android.database.Cursor;
 import android.database.sqlite.*;
 import android.graphics.Bitmap;
-import android.os.Bundle;
+import android.hardware.usb.UsbManager;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -17,23 +16,37 @@ import java.util.*;
 
 import io.flutter.embedding.android.FlutterActivity;
 import io.flutter.embedding.engine.FlutterEngine;
-import io.flutter.plugin.common.EventChannel;
-import io.flutter.plugin.common.MethodChannel;
+import io.flutter.plugin.common.*;
 
 public class MainActivity extends FlutterActivity {
     private static final String CHANNEL = "com.example.nusuf/fingerprint";
     private static final String ENROLL_STREAM = "com.example.nusuf/enrollStream";
     private static final String VERIFY_STREAM = "com.example.nusuf/verifyStream";
-
     private static final String TAG = "MainActivity";
 
     private TrustFinger mTrustFinger;
     private TrustFingerDevice mTrustFingerDevice;
     private DBHelper dbHelper;
-    private MethodChannel.Result pendingResult;
 
     private EventChannel.EventSink enrollEventSink;
     private EventChannel.EventSink verifyEventSink;
+
+    private final BroadcastReceiver usbReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent.getAction();
+            if (UsbManager.ACTION_USB_DEVICE_ATTACHED.equals(action)) {
+                Log.d(TAG, "USB device attached");
+                reinitializeDevice();
+            } else if (UsbManager.ACTION_USB_DEVICE_DETACHED.equals(action)) {
+                Log.d(TAG, "USB device detached");
+                if (mTrustFingerDevice != null) {
+                    mTrustFingerDevice.close();
+                    mTrustFingerDevice = null;
+                }
+            }
+        }
+    };
 
     @Override
     public void configureFlutterEngine(@NonNull FlutterEngine flutterEngine) {
@@ -42,18 +55,23 @@ public class MainActivity extends FlutterActivity {
 
         new MethodChannel(flutterEngine.getDartExecutor().getBinaryMessenger(), CHANNEL)
                 .setMethodCallHandler((call, result) -> {
-                    pendingResult = result;
                     switch (call.method) {
                         case "initializeDevice":
-                            initializeDevice();
+                            initializeDevice(result);
+                            break;
+                        case "reconnectDevice":
+                            reinitializeDevice();
+                            result.success(true);
                             break;
                         case "enrollFingerprint":
                             String userId = call.argument("userId");
                             String name = call.argument("name");
-                            enroll(userId, name);
+                            enroll(userId, name, result);
                             break;
                         case "verifyFingerprint":
-                            verify();
+                            Map<String, Object> args = call.arguments();
+                            List<Map<String, Object>> userList = (List<Map<String, Object>>) args.get("users");
+                            verifyWithUserList(userList, result);
                             break;
                         default:
                             result.notImplemented();
@@ -85,34 +103,16 @@ public class MainActivity extends FlutterActivity {
                         verifyEventSink = null;
                     }
                 });
+
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED);
+        filter.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
+        registerReceiver(usbReceiver, filter);
     }
 
-    private void initializeDevice() {
-        try {
-            mTrustFinger = TrustFinger.getInstance(getApplicationContext());
-            mTrustFinger.initialize();
-            mTrustFinger.openDevice(0, new DeviceOpenListener() {
-                @Override
-                public void openSuccess(TrustFingerDevice device) {
-                    mTrustFingerDevice = device;
-                    Log.d(TAG, "Device opened");
-                    pendingResult.success(true);
-                }
-
-                @Override
-                public void openFail(String msg) {
-                    Log.e(TAG, "Device open failed: " + msg);
-                    pendingResult.error("DEVICE_ERROR", msg, null);
-                }
-            });
-        } catch (Exception e) {
-            pendingResult.error("INIT_ERROR", e.getMessage(), null);
-        }
-    }
-
-    private void enroll(String userId, String name) {
+    private void enroll(String userId, String name, MethodChannel.Result result) {
         if (mTrustFingerDevice == null) {
-            pendingResult.error("DEVICE_NOT_READY", "Device not initialized", null);
+            result.error("DEVICE_NOT_READY", "Device not initialized", null);
             return;
         }
 
@@ -126,9 +126,7 @@ public class MainActivity extends FlutterActivity {
                     LfdStatus livenessStatus = mTrustFingerDevice.getFingerLiveness(rawData, 2);
                     boolean isLive = (livenessStatus.livenessStatus == LfdStatus.NORMAL);
 
-                    // Convert to Bitmap
-                    int width = 256;
-                    int height = 360;
+                    int width = 256, height = 360;
                     Bitmap bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
                     int[] pixels = new int[width * height];
                     for (int j = 0; j < rawData.length; j++) {
@@ -159,130 +157,181 @@ public class MainActivity extends FlutterActivity {
                     Thread.sleep(1000);
                 }
 
-                byte[] template = mTrustFingerDevice.generalizeTemplate(
-                        features.get(0), features.get(1), features.get(2));
+                VerifyResult r1 = mTrustFingerDevice.verify(SecurityLevel.Level4, features.get(0), features.get(1));
+                VerifyResult r2 = mTrustFingerDevice.verify(SecurityLevel.Level4, features.get(0), features.get(2));
+                VerifyResult r3 = mTrustFingerDevice.verify(SecurityLevel.Level4, features.get(1), features.get(2));
+
+                if (!(r1.isMatched && r2.isMatched && r3.isMatched)) {
+                    runOnUiThread(() -> result.error("MISMATCH", "Use same finger 3 times.", null));
+                    return;
+                }
+
+                byte[] template = mTrustFingerDevice.generalizeTemplate(features.get(0), features.get(1), features.get(2));
 
                 List<Map<String, Object>> existingUsers = dbHelper.getAllUsers();
-                boolean isDuplicate = false;
-
                 for (Map<String, Object> user : existingUsers) {
                     byte[] storedTemplate = (byte[]) user.get("template");
-                    VerifyResult result = mTrustFingerDevice.verify(SecurityLevel.Level4, template, storedTemplate);
-                    if (result.error == 0 && result.isMatched) {
-                        isDuplicate = true;
-                        break;
+                    VerifyResult r = mTrustFingerDevice.verify(SecurityLevel.Level4, template, storedTemplate);
+                    if (r.error == 0 && r.isMatched) {
+                        runOnUiThread(() -> result.success("DUPLICATE_Fingerprint already enrolled for: " + user.get("userName")));
+                        return;
                     }
                 }
 
-                if (isDuplicate) {
-                    runOnUiThread(() -> pendingResult.error("DUPLICATE", "Fingerprint already enrolled", null));
-                } else {
-                    long id = dbHelper.saveUser(userId, name, template);
-                    runOnUiThread(() -> {
-                        if (id > 0) {
-                            pendingResult.success("Enrolled and saved");
-                        } else {
-                            pendingResult.error("DB_ERROR", "Failed to insert", null);
-                        }
-                    });
-                }
+                long id = 1;
+                runOnUiThread(() -> {
+                    if (id > 0) {
+                        String base64Template = android.util.Base64.encodeToString(template, android.util.Base64.NO_WRAP);
+                        result.success(base64Template);
+                    } else {
+                        result.error("DB_ERROR", "Failed to insert", null);
+                    }
+                });
             } catch (Exception e) {
-                runOnUiThread(() -> pendingResult.error("ENROLL_ERROR", e.getMessage(), null));
+                runOnUiThread(() -> result.error("ENROLL_ERROR", e.getMessage(), null));
             }
         }).start();
     }
 
-    private void verify() {
-        if (mTrustFingerDevice == null) {
-            pendingResult.error("DEVICE_NOT_READY", "Device not initialized", null);
-            return;
-        }
+   private void verifyWithUserList(List<Map<String, Object>> userList, MethodChannel.Result result) {
+    if (mTrustFingerDevice == null) {
+        result.error("DEVICE_NOT_READY", "Device not initialized", null);
+        return;
+    }
 
-        new Thread(() -> {
-            try {
-                byte[] rawData = null;
-                int quality = 0;
-                long startTime = System.currentTimeMillis();
-                final long TIMEOUT = 5000;
+    new Thread(() -> {
+        try {
+            byte[] rawData = null;
+            int quality = 0;
+            long start = System.currentTimeMillis();
+            long TIMEOUT = 10000; // 10 seconds
 
-                while ((System.currentTimeMillis() - startTime) < TIMEOUT) {
-                    rawData = mTrustFingerDevice.captureRawData();
-                    quality = mTrustFingerDevice.rawDataQuality(rawData);
+            while ((System.currentTimeMillis() - start) < TIMEOUT) {
+                rawData = mTrustFingerDevice.captureRawData();
+                quality = mTrustFingerDevice.rawDataQuality(rawData);
 
-                    if (quality >= 50) {
-                        break;
-                    }
+                // Liveness detection
+                LfdStatus livenessStatus = mTrustFingerDevice.getFingerLiveness(rawData, 2);
+                boolean isLive = (livenessStatus.livenessStatus == LfdStatus.NORMAL);
 
-                    Thread.sleep(200);
-                }
-
-                if (quality < 50) {
-                    runOnUiThread(() -> pendingResult.error("POOR_QUALITY", "Try again", null));
-                    return;
-                }
-
-                // Convert to Bitmap and send to stream
-                int width = 256;
-                int height = 360;
+                // Convert to image
+                int width = 256, height = 360;
                 Bitmap bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
                 int[] pixels = new int[width * height];
-                for (int i = 0; i < rawData.length; i++) {
-                    int grey = rawData[i] & 0xFF;
-                    pixels[i] = 0xFF000000 | (grey << 16) | (grey << 8) | grey;
+                for (int j = 0; j < rawData.length; j++) {
+                    int grey = rawData[j] & 0xFF;
+                    pixels[j] = 0xFF000000 | (grey << 16) | (grey << 8) | grey;
                 }
                 bmp.setPixels(pixels, 0, width, 0, 0, width, height);
                 ByteArrayOutputStream stream = new ByteArrayOutputStream();
                 bmp.compress(Bitmap.CompressFormat.PNG, 100, stream);
                 byte[] imageBytes = stream.toByteArray();
 
-                LfdStatus livenessStatus = mTrustFingerDevice.getFingerLiveness(rawData, 2);
-                boolean isLive = (livenessStatus.livenessStatus == LfdStatus.NORMAL);
-
+                // Send real-time update to Flutter
                 if (verifyEventSink != null) {
                     Map<String, Object> map = new HashMap<>();
                     map.put("image", imageBytes);
                     map.put("quality", quality);
                     map.put("liveness", isLive);
+
                     runOnUiThread(() -> verifyEventSink.success(map));
                 }
 
-                byte[] capturedFeature = mTrustFingerDevice.extractFeature(rawData, FingerPosition.Unknown);
+                if (quality >= 50) break;
 
-                List<Map<String, Object>> users = dbHelper.getAllUsers();
-                Map<String, Object> bestMatch = null;
-                int maxSimilarity = 0;
-
-                for (Map<String, Object> user : users) {
-                    byte[] storedTemplate = (byte[]) user.get("template");
-                    VerifyResult result = mTrustFingerDevice.verify(SecurityLevel.Level4, capturedFeature, storedTemplate);
-
-                    if (result.error == 0 && result.isMatched && result.similarity > maxSimilarity) {
-                        bestMatch = user;
-                        maxSimilarity = result.similarity;
-                    }
-                }
-
-                Map<String, Object> res = new HashMap<>();
-                if (bestMatch != null) {
-                    res.put("matched", true);
-                    res.put("userId", bestMatch.get("userId"));
-                    res.put("userName", bestMatch.get("userName"));
-                    res.put("similarity", maxSimilarity);
-                } else {
-                    res.put("matched", false);
-                }
-
-                runOnUiThread(() -> pendingResult.success(res));
-            } catch (Exception e) {
-                runOnUiThread(() -> pendingResult.error("VERIFY_ERROR", e.getMessage(), null));
+                Thread.sleep(200);
             }
-        }).start();
+
+            if (quality < 50) {
+                runOnUiThread(() -> result.error("LOW_QUALITY", "Fingerprint quality too low", null));
+                return;
+            }
+
+            byte[] capturedFeature = mTrustFingerDevice.extractFeature(rawData, FingerPosition.Unknown);
+            Map<String, Object> bestMatch = null;
+            int maxSimilarity = 0;
+
+            for (Map<String, Object> user : userList) {
+                String base64 = (String) user.get("fingerDataBase64");
+                if (base64 == null || base64.isEmpty()) continue;
+
+                byte[] template = Base64.getDecoder().decode(base64);
+                VerifyResult r = mTrustFingerDevice.verify(SecurityLevel.Level4, capturedFeature, template);
+
+                if (r.error == 0 && r.isMatched && r.similarity > maxSimilarity) {
+                    bestMatch = user;
+                    maxSimilarity = r.similarity;
+                }
+            }
+
+            Map<String, Object> matchResult = new HashMap<>();
+            if (bestMatch != null) {
+                matchResult.put("matched", true);
+                matchResult.put("userId", bestMatch.get("userId"));
+                matchResult.put("userName", bestMatch.get("firstName"));
+                matchResult.put("lastName", bestMatch.get("lastName")); // Adjust key if needed
+                matchResult.put("similarity", maxSimilarity);
+            } else {
+                matchResult.put("matched", false);
+            }
+
+            runOnUiThread(() -> result.success(matchResult));
+        } catch (Exception e) {
+            runOnUiThread(() -> result.error("VERIFY_ERROR", e.getMessage(), null));
+        }
+    }).start();
+} private void initializeDevice(MethodChannel.Result result) {
+        try {
+            mTrustFinger = TrustFinger.getInstance(getApplicationContext());
+            mTrustFinger.initialize();
+            mTrustFinger.openDevice(0, new DeviceOpenListener() {
+                @Override
+                public void openSuccess(TrustFingerDevice device) {
+                    mTrustFingerDevice = device;
+                    Log.d(TAG, "Device opened");
+                    result.success(true);
+                }
+
+                @Override
+                public void openFail(String msg) {
+                    Log.e(TAG, "Device open failed: " + msg);
+                    result.error("DEVICE_ERROR", msg, null);
+                }
+            });
+        } catch (Exception e) {
+            result.error("INIT_ERROR", e.getMessage(), null);
+        }
+    }
+
+    private void reinitializeDevice() {
+        try {
+            if (mTrustFingerDevice != null) mTrustFingerDevice.close();
+            if (mTrustFinger == null) {
+                mTrustFinger = TrustFinger.getInstance(getApplicationContext());
+                mTrustFinger.initialize();
+            }
+            mTrustFinger.openDevice(0, new DeviceOpenListener() {
+                @Override
+                public void openSuccess(TrustFingerDevice device) {
+                    mTrustFingerDevice = device;
+                    Log.d(TAG, "Device reattached and opened.");
+                }
+
+                @Override
+                public void openFail(String msg) {
+                    Log.e(TAG, "Device reattach failed: " + msg);
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Reinit error: " + e.getMessage());
+        }
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
         try {
+            unregisterReceiver(usbReceiver);
             if (mTrustFingerDevice != null) mTrustFingerDevice.close();
             if (mTrustFinger != null) mTrustFinger.release();
             if (dbHelper != null) dbHelper.close();

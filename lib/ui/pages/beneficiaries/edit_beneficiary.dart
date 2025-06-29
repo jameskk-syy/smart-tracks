@@ -27,6 +27,9 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
   @override
   void initState() {
     super.initState();
+    setState(() {
+      
+    });
     _fetchLocation();
   }
 
@@ -214,12 +217,12 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                           _buildTextField(
                             "Enter Longitude",
                             longitudeController,
-                            enabled: false,
+                            enabled: true,
                           ),
                           _buildTextField(
                             "Enter Latitude",
                             latitudeController,
-                            enabled: false,
+                            enabled: true,
                           ),
                         ],
                       ),
@@ -238,6 +241,7 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                                     phone: phoneController.text,
                                     householdCount:
                                         householdCountController.text,
+                                      fullName: "${widget.data.firstName} ${widget.data.lastName}",
                                     ageGroup: ageGroupController.text,
                                     longitude: longitudeController.text,
                                     latitude: latitudeController.text,

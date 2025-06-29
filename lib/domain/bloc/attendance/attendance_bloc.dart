@@ -37,7 +37,7 @@ class AttendanceBlocs extends Bloc<AttendanceEvents, AttendanceStates> {
     try {
       final  response  = await AttendanceRepositorys.markAttendance(projectId: event.projectId, idNumber: event.idNumber);
     } catch (e) {
-      emit(AttendanceErrorState(error: "failed  to   mark  attendance"));
+      emit(AttendanceErrorState(error: "Already attendance marked"));
     }
   }
 }

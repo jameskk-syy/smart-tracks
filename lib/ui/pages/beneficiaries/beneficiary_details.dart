@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
 import 'package:nusuf/ui/pages/beneficiaries/edit_beneficiary.dart';
-
 
 class BeneficiaryDetailPage extends StatefulWidget {
   final String idNumber;
@@ -20,7 +20,16 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
   @override
   void initState() {
     super.initState();
-    _beneficiaryBloc.add(LoadSingleBeneficiary(widget.idNumber));
+    _loadBeneficiary();
+  }
+
+  void _loadBeneficiary() async {
+    final isConnected = await checkInternetConnection();
+    if (isConnected) {
+      _beneficiaryBloc.add(LoadSingleBeneficiary(widget.idNumber));
+    } else {
+      _beneficiaryBloc.add(LoadBeneficiaryOffline(widget.idNumber));
+    }
   }
 
   @override
@@ -50,7 +59,7 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                       Row(
                         children: [
                           GestureDetector(
-                            onTap: ()=> Navigator.pop(context),
+                            onTap: () => Navigator.pop(context),
                             child: const Icon(
                               Icons.arrow_back_ios_new_outlined,
                               color: Colors.white,
@@ -215,9 +224,8 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder:
-                                          (context) =>
-                                              EditBeneficiaryPage(data: data),
+                                      builder: (context) =>
+                                          EditBeneficiaryPage(data: data),
                                     ),
                                   );
                                 },

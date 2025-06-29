@@ -1,94 +1,202 @@
-import 'dart:typed_data';
-import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
-import 'fingerprintService.dart';
+// import 'dart:typed_data';
+// import 'package:flutter/material.dart';
+// import 'package:fluttertoast/fluttertoast.dart';
+// import 'package:nusuf/ui/pages/Enrollment/facial_enroll.dart';
+// import 'fingerprintService.dart';
 
-class VerifyPage extends StatefulWidget {
-  const VerifyPage({super.key});
+// class FingerPrintAttendance extends StatefulWidget {
+//   final String idNumber;
+//   final int projectId;
 
-  @override
-  _VerifyPageState createState() => _VerifyPageState();
-}
+//   const FingerPrintAttendance({
+//     Key? key,
+//     required this.idNumber,
+//     required this.projectId,
+//   }) : super(key: key);
 
-class _VerifyPageState extends State<VerifyPage> {
-  double _quality = 0;
-  bool _liveness = false;
-  Uint8List? _fingerImage;
-  bool _isVerifying = false;
-  String? _resultText;
+//   @override
+//   State<FingerPrintAttendance> createState() => _FingerPrintAttendanceState();
+// }
 
-  void _startVerification() async {
-    setState(() {
-      _isVerifying = true;
-      _resultText = null;
-    });
+// class _FingerPrintAttendanceState extends State<FingerPrintAttendance> {
+//   double progressValue = 0.1;
+//   double _quality = 0;
+//   bool _liveness = false;
+//   Uint8List? _fingerImage;
+//   bool _isVerifying = false;
+//   String? _resultText;
 
-    try {
-      FingerprintService.streamVerify().listen((scanData) {
-        setState(() {
-          _quality = scanData.quality;
-          _fingerImage = scanData.imageBytes;
-          _liveness = scanData.liveness;
-        });
-      });
+//   @override
+//   void initState() {
+//     super.initState();
+//     _startVerification();
+//   }
 
-      final result = await FingerprintService.verify();
+//   void _startVerification() async {
+//     setState(() {
+//       _isVerifying = true;
+//       _resultText = null;
+//     });
 
-      setState(() {
-        _resultText = result['matched'] == true
-            ? "Matched: ${result['userName']} (Similarity: ${result['similarity']}%)"
-            : "No match found.";
-      });
-    } catch (e) {
-      Fluttertoast.showToast(msg: "Verification failed: $e");
-    } finally {
-      setState(() {
-        _isVerifying = false;
-      });
-    }
-  }
+//     try {
+//       FingerprintService.streamVerify().listen((scanData) {
+//         setState(() {
+//           _quality = scanData.quality;
+//           progressValue = _quality / 100;
+//           _fingerImage = scanData.imageBytes;
+//           _liveness = scanData.liveness;
+//         });
+//       });
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Verification")),
-      body: Padding(
-        padding: EdgeInsets.all(20),
-        child: Column(
-          children: [
-            _fingerImage != null
-                ? Image.memory(_fingerImage!, width: 200, height: 200)
-                : Placeholder(fallbackHeight: 200, fallbackWidth: 200),
-            SizedBox(height: 20),
-            LinearProgressIndicator(
-              value: _quality / 100,
-              minHeight: 10,
-              backgroundColor: Colors.grey[300],
-              color: _quality > 50 ? Colors.green : Colors.red,
-            ),
-            SizedBox(height: 10),
-            Text("Quality: ${_quality.toInt()}%"),
-            SizedBox(height: 10),
-            Text("Liveness: ${_liveness ? 'Live' : 'Fake'}",
-                style: TextStyle(
-                  fontSize: 16,
-                  color: _liveness ? Colors.green : Colors.red,
-                )),
-            SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _isVerifying ? null : _startVerification,
-              child: Text(_isVerifying ? "Verifying..." : "Start Verification"),
-            ),
-            if (_resultText != null) ...[
-              SizedBox(height: 20),
-              Text(
-                _resultText!,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              )
-            ]
-          ],
-        ),
-      ),
-    );
-  }
-}
+//       final result = await FingerprintService.verify();
+
+//       setState(() {
+//         _resultText = result['matched'] == true
+//             ? "Matched: ${result['userName']} (Similarity: ${result['similarity']}%)"
+//             : "No match found.";
+//       });
+//     } catch (e) {
+//       Fluttertoast.showToast(msg: "Verification failed: $e");
+//     } finally {
+//       setState(() {
+//         _isVerifying = false;
+//       });
+//     }
+//   }
+
+//   @override
+//   Widget build(BuildContext context) {
+//     const redColor = Color(0xFFB40001);
+//     const yellowColor = Color(0xFFFFC107);
+
+//     return Scaffold(
+//       backgroundColor: redColor,
+//       body: SafeArea(
+//         child: SingleChildScrollView(
+//           child: Column(
+//             children: [
+//               // Top Bar
+//               Padding(
+//                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
+//                 child: Row(
+//                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                   children: [
+//                     Row(
+//                       children: [
+//                         GestureDetector(
+//                           onTap: () => Navigator.pop(context),
+//                           child: const Icon(Icons.arrow_back_ios_new_outlined, color: Colors.white),
+//                         ),
+//                         const SizedBox(width: 12),
+//                         const Text(
+//                           "Beneficiaries",
+//                           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+//                         ),
+//                       ],
+//                     ),
+//                     const Row(
+//                       children: [
+//                         Icon(Icons.notifications_none, color: Colors.white),
+//                         SizedBox(width: 12),
+//                         Icon(Icons.account_circle_outlined, color: Colors.white),
+//                       ],
+//                     ),
+//                   ],
+//                 ),
+//               ),
+
+//               // White container section
+//               Container(
+//                 width: double.infinity,
+//                 constraints: BoxConstraints(
+//                   minHeight: MediaQuery.of(context).size.height - 120,
+//                 ),
+//                 decoration: const BoxDecoration(
+//                   color: Colors.white,
+//                   borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+//                 ),
+//                 child: Padding(
+//                   padding: const EdgeInsets.all(24),
+//                   child: Column(
+//                     children: [
+//                       // Fingerprint Image
+//                       _fingerImage != null
+//                           ? Image.memory(_fingerImage!, height: 100)
+//                           : Image.asset('assets/images/finger.png', height: 100),
+//                       const SizedBox(height: 24),
+
+//                       const Text(
+//                         "FingerPrint Scan",
+//                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: redColor),
+//                       ),
+//                       const SizedBox(height: 8),
+
+//                       const Text(
+//                         "Scan Beneficiary Fingerprint\nto Clock In/Out",
+//                         textAlign: TextAlign.center,
+//                         style: TextStyle(fontSize: 14, color: Colors.black54),
+//                       ),
+//                       const SizedBox(height: 24),
+
+//                       // Progress Bar & Quality
+//                       LinearProgressIndicator(
+//                         value: progressValue,
+//                         minHeight: 6,
+//                         backgroundColor: yellowColor,
+//                         valueColor: const AlwaysStoppedAnimation<Color>(redColor),
+//                       ),
+//                       const SizedBox(height: 8),
+//                       Text("Quality: ${_quality.toInt()}%"),
+//                       const SizedBox(height: 4),
+
+//                       // Liveness
+//                       Text(
+//                         "Liveness: ${_liveness ? 'Live' : 'Fake'}",
+//                         style: TextStyle(
+//                           color: _liveness ? Colors.green : Colors.red,
+//                           fontWeight: FontWeight.bold,
+//                         ),
+//                       ),
+
+//                       const SizedBox(height: 24),
+
+//                       // Result Text
+//                       if (_resultText != null) ...[
+//                         Text(
+//                           _resultText!,
+//                           textAlign: TextAlign.center,
+//                           style: const TextStyle(
+//                             fontWeight: FontWeight.bold,
+//                             fontSize: 16,
+//                           ),
+//                         ),
+//                         const SizedBox(height: 24),
+//                       ],
+
+//                       // Retry Button (Optional)
+//                       ElevatedButton(
+//                         onPressed: _isVerifying ? null : _startVerification,
+//                         style: ElevatedButton.styleFrom(
+//                           backgroundColor: redColor,
+//                           minimumSize: const Size.fromHeight(48),
+//                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+//                         ),
+//                         child: Row(
+//                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                           children: const [
+//                             Text("Clock In/Out", style: TextStyle(color: yellowColor)),
+//                             Icon(Icons.fingerprint, color: yellowColor),
+//                           ],
+//                         ),
+//                       ),
+//                     ],
+//                   ),
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }

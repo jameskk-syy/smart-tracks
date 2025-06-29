@@ -8,3 +8,5 @@ class FetchProjectsAndCount extends ProjectsEvent {
 
   FetchProjectsAndCount({required this.villageName});
 }
+class FetchOfflineProjects extends ProjectsEvent {
+}
