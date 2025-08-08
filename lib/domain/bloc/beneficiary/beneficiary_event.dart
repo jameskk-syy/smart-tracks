@@ -4,10 +4,21 @@ part of 'beneficiary_bloc.dart';
 abstract class BeneficiaryEvent {}
 final  class BeneficiaryInitialEvent  extends BeneficiaryEvent{}
 final  class BeneficiaryCountEvent extends BeneficiaryEvent{}
-class LoadBeneficiaryData extends BeneficiaryEvent {}
+class LoadBeneficiaryData extends BeneficiaryEvent {
+  final String villageName;
+
+  LoadBeneficiaryData({required this.villageName});
+}
 class LoadSingleBeneficiary extends BeneficiaryEvent {
   final String id;
   LoadSingleBeneficiary(this.id);
+}
+
+class BeneficiaryVillages extends BeneficiaryEvent {
+  final  String community;
+
+  BeneficiaryVillages({required this.community});
+  
 }
 class SubmitBeneficiaryData extends BeneficiaryEvent {
   final List<String> bioData;
@@ -37,7 +48,6 @@ class ClassGetBeneficiaryEvent extends BeneficiaryEvent{
 
   ClassGetBeneficiaryEvent({required this.idNumber});
 }
-
 class VerifyFacialImageEvent extends BeneficiaryEvent {
   final int projectId;
   final String idNumber;
@@ -66,6 +76,40 @@ class LoadBeneficiaryOffline extends BeneficiaryEvent {
   final String idNumber;
 
   LoadBeneficiaryOffline(this.idNumber);
+}
+
+class  BeneficiaryCreateEvent extends BeneficiaryEvent {
+final String idNumber;
+  final DateTime dateOfBirth;
+  final String firstName;
+  final String lastName;
+  final String gender;
+  final int age;
+  final String bodyStatus;
+  final String image;
+  final int villageId;
+  final String phoneNumber;
+  final String geoLocation;
+  final String ninNumber;
+  final int houseHoldCount;
+  final String householdAgeGroup;
+
+   BeneficiaryCreateEvent({
+    required this.idNumber,
+    required this.dateOfBirth,
+    required this.firstName,
+    required this.lastName,
+    required this.gender,
+    required this.age,
+    required this.bodyStatus,
+    required this.image,
+    required this.villageId,
+    required this.phoneNumber,
+    required this.geoLocation,
+    required this.ninNumber,
+    required this.houseHoldCount,
+    required this.householdAgeGroup,
+  });
 }
 
 

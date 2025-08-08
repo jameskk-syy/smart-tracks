@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
+
+import 'package:nusuf/domain/apis/api.dart';
+import 'package:nusuf/domain/auth_interceptor/auth_interceptor.dart';
 
 // Models
 class AttendanceResponse {
@@ -55,29 +59,29 @@ class AttendanceError extends AttendanceState {
 
 // Repository
 class AttendanceRepository {
-  static const String baseUrl = 'http://197.155.71.138:9571/api/v1/attendance';
-
   Future<AttendanceResponse> markAttendance(
     String beneficiaryId,
     String projectId,
   ) async {
+    print("Marking attendance for beneficiary: $beneficiaryId, project: $projectId");
     try {
-      final url = Uri.parse('$baseUrl/mark-attendance/$beneficiaryId');
-
+      final url = Uri.parse("${ApiConstants.baseUrl}/attendance/mark-attendance/$beneficiaryId");
+   final headers =  await AuthInterceptor.getAuthHeaders();
       final response = await http.post(
         url,
-        headers: {'Content-Type': 'application/json'},
+        headers: headers,
         body: jsonEncode({'projectId': projectId}),
       );
-
+      print("Response status code: ${response.body}");
       if (response.statusCode == 200 || response.statusCode == 409) {
         final jsonResponse = jsonDecode(response.body);
         return AttendanceResponse.fromJson(jsonResponse);
       } else {
-        throw Exception('Failed to mark attendance: ${response.statusCode}');
+        final error = jsonDecode(response.body);
+        throw error['message'] ?? 'Failed to get beneiciaryf';
       }
     } catch (e) {
-      throw Exception('Network error: $e');
+      throw e;
     }
   }
 }
@@ -103,7 +107,11 @@ class AttendanceBloc extends Bloc<AttendanceEvent, AttendanceState> {
       );
       emit(AttendanceSuccess(response));
     } catch (e) {
-      emit(AttendanceError(e.toString()));
+      final cleanMessage = e
+          .toString()
+          .replaceAll(RegExp(r'Exception:\s*'), '')
+          .replaceAll('Error marking attendance: ', '');
+      emit(AttendanceError(cleanMessage));
     }
   }
 }
@@ -193,24 +201,18 @@ class _BeneficiaryIdentificationState extends State<BeneficiaryIdentification> {
                   child: BlocConsumer<AttendanceBloc, AttendanceState>(
                     listener: (context, state) {
                       if (state is AttendanceSuccess) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(state.response.message),
-                            backgroundColor:
-                                state.response.statusCode == 200
-                                    ? Colors.green
-                                    : Colors.orange,
-                            duration: const Duration(seconds: 3),
-                          ),
+                        IconSnackBar.show(
+                          context,
+                          snackBarType: SnackBarType.success,
+                          label: state.response.message,
                         );
                       } else if (state is AttendanceError) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(state.message),
-                            backgroundColor: Colors.red,
-                            duration: const Duration(seconds: 3),
-                          ),
+                        IconSnackBar.show(
+                          context,
+                          snackBarType: SnackBarType.fail,
+                          label: state.message,
                         );
+
                       }
                     },
                     builder: (context, state) {
@@ -218,7 +220,7 @@ class _BeneficiaryIdentificationState extends State<BeneficiaryIdentification> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            SizedBox(height: 60,),
+                            SizedBox(height: 60),
                             Image.asset('assets/images/face.png', height: 120),
                             const SizedBox(height: 32),
                             const Text(
@@ -231,7 +233,7 @@ class _BeneficiaryIdentificationState extends State<BeneficiaryIdentification> {
                               textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: 20),
-                        
+
                             Form(
                               key: _formKey,
                               child: TextFormField(
@@ -252,22 +254,21 @@ class _BeneficiaryIdentificationState extends State<BeneficiaryIdentification> {
                               ),
                             ),
                             const SizedBox(height: 48),
-                        
+
                             ElevatedButton(
-                              onPressed:
-                                  state is AttendanceLoading
-                                      ? null
-                                      : () {
-                                        if (_formKey.currentState!.validate()) {
-                                          context.read<AttendanceBloc>().add(
-                                            MarkAttendanceEvent(
-                                              beneficiaryId:
-                                                  _idController.text.trim(),
-                                              projectId: widget.projectId,
-                                            ),
-                                          );
-                                        }
-                                      },
+                              onPressed: state is AttendanceLoading
+                                  ? null
+                                  : () {
+                                      if (_formKey.currentState!.validate()) {
+                                        context.read<AttendanceBloc>().add(
+                                          MarkAttendanceEvent(
+                                            beneficiaryId: _idController.text
+                                                .trim(),
+                                            projectId: widget.projectId,
+                                          ),
+                                        );
+                                      }
+                                    },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: redColor,
                                 minimumSize: const Size.fromHeight(48),
@@ -275,71 +276,66 @@ class _BeneficiaryIdentificationState extends State<BeneficiaryIdentification> {
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                               ),
-                              child:
-                                  state is AttendanceLoading
-                                      ? const SizedBox(
-                                        height: 20,
-                                        width: 20,
-                                        child: CircularProgressIndicator(
-                                          color: yellowColor,
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                      : const Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            "Clock In/Out",
-                                            style: TextStyle(color: yellowColor),
-                                          ),
-                                          Icon(
-                                            Icons.arrow_forward_ios_outlined,
-                                            color: yellowColor,
-                                          ),
-                                        ],
+                              child: state is AttendanceLoading
+                                  ? const SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(
+                                        color: yellowColor,
+                                        strokeWidth: 2,
                                       ),
+                                    )
+                                  : const Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          "Clock In/Out",
+                                          style: TextStyle(color: yellowColor),
+                                        ),
+                                        Icon(
+                                          Icons.arrow_forward_ios_outlined,
+                                          color: yellowColor,
+                                        ),
+                                      ],
+                                    ),
                             ),
                             const SizedBox(height: 12),
-                        
+
                             if (state is AttendanceSuccess)
                               Container(
                                 padding: const EdgeInsets.all(16),
                                 margin: const EdgeInsets.only(top: 16),
                                 decoration: BoxDecoration(
-                                  color:
-                                      state.response.statusCode == 200
-                                          ? Colors.green.shade50
-                                          : Colors.orange.shade50,
+                                  color: state.response.statusCode == 200
+                                      ? Colors.green.shade50
+                                      : Colors.orange.shade50,
                                   borderRadius: BorderRadius.circular(8),
                                   border: Border.all(
-                                    color:
-                                        state.response.statusCode == 200
-                                            ? Colors.green
-                                            : Colors.orange,
+                                    color: state.response.statusCode == 200
+                                        ? Colors.green
+                                        : Colors.orange,
                                   ),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'Status: ${state.response.statusCode}',
+                                      'Status: Success',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
-                                        color:
-                                            state.response.statusCode == 200
-                                                ? Colors.green.shade700
-                                                : Colors.orange.shade700,
+                                        color: state.response.statusCode == 200
+                                            ? Colors.green.shade700
+                                            : Colors.orange.shade700,
                                       ),
                                     ),
                                     const SizedBox(height: 8),
                                     Text(
                                       state.response.message,
                                       style: TextStyle(
-                                        color:
-                                            state.response.statusCode == 200
-                                                ? Colors.green.shade700
-                                                : Colors.orange.shade700,
+                                        color: state.response.statusCode == 200
+                                            ? Colors.green.shade700
+                                            : Colors.orange.shade700,
                                       ),
                                     ),
                                   ],

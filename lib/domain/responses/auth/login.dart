@@ -22,6 +22,10 @@ class UserEntity {
   final int id;
   final String email;
   final String firstName;
+  final int  firstLogin;
+  String district;
+  String village;
+  String community;
   final String lastName;
   final String token;
   final List<Role> roles;
@@ -29,8 +33,12 @@ class UserEntity {
   UserEntity({
     required this.id,
     required this.email,
+    required this.district,
     required this.firstName,
+    required this.village,
+    required this.community,
     required this.lastName,
+    required this.firstLogin,
     required this.token,
     required this.roles,
   });
@@ -38,10 +46,14 @@ class UserEntity {
   factory UserEntity.fromJson(Map<String, dynamic> json) {
     return UserEntity(
       id: json['id'],
-      email: json['email'],
-      firstName: json['firstName'],
-      lastName: json['lastName'],
-      token: json['token'],
+      email: json['email'] ?? '',
+      firstName: json['firstName'] ?? '',
+      firstLogin: json['firstLogin'] ?? 0,
+      district: json['district'] ?? '',
+      village: json['villageName'] ?? '',
+      lastName: json['lastName'] ?? '',
+      community: json['community'] ?? '',
+      token: json['token'] ?? '',
       roles: (json['roles'] as List)
           .map((roleJson) => Role.fromJson(roleJson))
           .toList(),

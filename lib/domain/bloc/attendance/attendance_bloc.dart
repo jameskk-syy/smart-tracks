@@ -25,7 +25,7 @@ class AttendanceBlocs extends Bloc<AttendanceEvents, AttendanceStates> {
   FutureOr<void> getAllAtendance(GetAllAtendance event, Emitter<AttendanceStates> emit) async{
     emit(AttendanceLoadingState());
     try {
-      final  response =  await  AttendanceRepositorys.getAttedanceByProjectId("3");
+      final  response =  await  AttendanceRepositorys.getAttedanceByProjectId(event.villageName);
       emit(AttendanceLoadedState(response: response));
     } catch (e) {
       emit(AttendanceErrorState(error: "failed to  fetch  attendance records"));
@@ -37,7 +37,9 @@ class AttendanceBlocs extends Bloc<AttendanceEvents, AttendanceStates> {
     try {
       final  response  = await AttendanceRepositorys.markAttendance(projectId: event.projectId, idNumber: event.idNumber);
     } catch (e) {
-      emit(AttendanceErrorState(error: "Already attendance marked"));
+      // emit(AttendanceErrorState(error: "Already attendance marked"));
+      final cleanMessage = e.toString().replaceAll(RegExp(r'Exception:\s*'), '').replaceAll('Error marking attendance: ', '');
+      emit(AttendanceErrorState(error:cleanMessage));
     }
   }
 }

@@ -3,7 +3,6 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nusuf/ui/pages/spash_screen.dart';
 import 'enroll_page.dart';
 import 'verify_page.dart';
-import 'fingerprintService.dart';
 
 void main() {
   runApp(MyApp());
@@ -23,14 +22,14 @@ class _MyAppState extends State<MyApp> {
     });
   }
 
-  Future<void> _initializeFingerprintDevice() async {
-    try {
-      await FingerprintService.initDevice();
-      _showMessage("Fingerprint device initialized successfully.");
-    } catch (e) {
-      _showMessage("Error initializing fingerprint device: $e");
-    }
-  }
+  // Future<void> _initializeFingerprintDevice() async {
+  //   try {
+  //     await FingerprintService.initDevice();
+  //     _showMessage("Fingerprint device initialized successfully.");
+  //   } catch (e) {
+  //     _showMessage("Error initializing fingerprint device: $e");
+  //   }
+  // }
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(

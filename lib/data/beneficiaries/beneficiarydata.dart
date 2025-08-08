@@ -3,7 +3,7 @@ class BeneficiaryEntity {
   final String firstName;
   final String lastName;
   final String idNumber;
-  final String? dateOfBirth; // Will be converted from int timestamp
+  final String? dateOfBirth; // Optional (formatted from int timestamp)
   final String gender;
   final String? phoneNumber;
   final int? noOfHouseHoldMembers;
@@ -17,7 +17,6 @@ class BeneficiaryEntity {
   final String village;
   final String region;
   final String? image;
-  // Additional optional fields
   final String? ninNumber;
   final int? householdCount;
   final String? householdAgeGroup;
@@ -29,7 +28,6 @@ class BeneficiaryEntity {
     required this.lastName,
     required this.idNumber,
     this.dateOfBirth,
-    this.image,
     required this.gender,
     this.phoneNumber,
     this.noOfHouseHoldMembers,
@@ -42,6 +40,7 @@ class BeneficiaryEntity {
     required this.parish,
     required this.village,
     required this.region,
+    this.image,
     this.ninNumber,
     this.householdCount,
     this.householdAgeGroup,
@@ -49,6 +48,7 @@ class BeneficiaryEntity {
   });
 
   factory BeneficiaryEntity.fromJson(Map<String, dynamic> json) {
+    // Format date if it's an int timestamp
     String? formattedDob;
     if (json['dateOfBirth'] != null && json['dateOfBirth'] is int) {
       final dob = DateTime.fromMillisecondsSinceEpoch(json['dateOfBirth']);
@@ -57,28 +57,28 @@ class BeneficiaryEntity {
     }
 
     return BeneficiaryEntity(
-      id: json['id'],
-      firstName: json['firstName'],
-      lastName: json['lastName'],
-      idNumber: json['idNumber'],
+      id: json['id'] ?? 0,
+      firstName: json['firstName'] ?? '',
+      lastName: json['lastName'] ?? '',
+      idNumber: json['idNumber']?.toString() ?? '',
       dateOfBirth: formattedDob,
-      gender: json['gender'],
-      phoneNumber: json['phoneNumber'],
-      noOfHouseHoldMembers: json['noOfHouseHoldMembers'],
-      community: json['community'],
-      district: json['district'],
-      age: json['age'],
-      bodyStatus: json['bodyStatus'],
-      county: json['county'],
-      subCounty: json['subCounty'],
-      parish: json['parish'],
-      village: json['village'],
-      region: json['region'],
-      ninNumber: json['ninNumber'],
-      image:  json['image'],
-      householdCount: json['noOfHouseHoldMembers'],
-      householdAgeGroup: json['householdAgeGroup'],
-      location: json['village'],
+      gender: json['gender'] ?? '',
+      phoneNumber: json['phoneNumber'] as String?,
+      noOfHouseHoldMembers: json['noOfHouseHoldMembers'] as int?,
+      community: json['community'] as String?,
+      district: json['district'] ?? '',
+      age: json['age'] ?? 0,
+      bodyStatus: json['bodyStatus'] ?? '',
+      county: json['county'] ?? '',
+      subCounty: json['subCounty'] ?? '',
+      parish: json['parish'] ?? '',
+      village: json['village'] ?? '',
+      region: json['region'] ?? '',
+      image: json['image'] as String?,
+      ninNumber: json['ninNumber'] as String?,
+      householdCount: json['noOfHouseHoldMembers'] as int?, // redundant, for legacy support
+      householdAgeGroup: json['householdAgeGroup'] as String?,
+      location: json['village'] as String?, // redundant, for legacy support
     );
   }
 
@@ -101,6 +101,7 @@ class BeneficiaryEntity {
       'parish': parish,
       'village': village,
       'region': region,
+      'image': image,
       'ninNumber': ninNumber,
       'householdCount': householdCount,
       'householdAgeGroup': householdAgeGroup,

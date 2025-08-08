@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
 import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
 import 'package:nusuf/Core/Helper/db_helper.dart';
+import 'package:nusuf/domain/apis/UserLocalData/user_local_data.dart';
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
 import 'package:nusuf/data/beneficiaries/beneficiary.dart';
 import 'package:nusuf/ui/pages/beneficiaries/beneficiary_details.dart';
@@ -30,7 +31,10 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final BeneficiaryBloc _beneficiaryBloc = BeneficiaryBloc();
   final DbHelper dbHelper = DbHelper();
-
+  String villageName = "";
+  String district = "";
+  String user_name = "";
+  String  user_role = "";
   String _searchQuery = "";
   bool isInternetAvailable = false;
 
@@ -42,10 +46,19 @@ class _HomePageState extends State<HomePage> {
 
   void checkConnectionAndFetch() async {
     bool isConnected = await checkInternetConnection();
-
+  final loginResponse = await LoginStorageService.getLoginResponse();
+    setState(() {
+      villageName = loginResponse?.entity.community ?? "";
+      district = loginResponse?.entity.district ?? "";
+      user_role = loginResponse?.entity.roles.first.name ?? "";
+      user_name = [
+      loginResponse?.entity.firstName ?? "",
+      loginResponse?.entity.lastName ?? ""
+      ].where((s) => s.isNotEmpty).join(" ");
+    });
     if (isConnected) {
       setState(() => isInternetAvailable = true);
-      _beneficiaryBloc.add(LoadBeneficiaryData());
+      _beneficiaryBloc.add(LoadBeneficiaryData(villageName: villageName));
 
       // showTopSnackBar(
       //   Overlay.of(context),
@@ -98,7 +111,19 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   const SizedBox(height: 4),
-                  Text(widget.username, style: const TextStyle(fontSize: 16)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        user_name,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                      Text(
+                        user_role,
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                    ],
+                  ),
                   const Divider(color: Colors.grey, thickness: 1, height: 12),
                   const SizedBox(height: 12),
                   Row(
@@ -120,7 +145,10 @@ class _HomePageState extends State<HomePage> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        widget.location,
+                        [
+                          if (district.isNotEmpty) district,
+                          if (villageName.isNotEmpty) villageName,
+                        ].join(', '),
                         style: const TextStyle(fontSize: 14),
                       ),
                     ],
@@ -131,15 +159,23 @@ class _HomePageState extends State<HomePage> {
                   /// Stats Row
                   Row(
                     children: [
-                      if (state is BeneficiaryLoaded)
+                      if (state is BeneficiaryLoaded) ...[
                         _StatCard(
                           title: "Beneficiaries",
-                          count: state.count.entity,
+                          count: state.count,
                           color: primaryColor,
                           icon: Icons.group,
                           icon2: Icons.chevron_right_rounded,
-                        )
-                      else
+                        ),
+                        const SizedBox(width: 12),
+                        _StatCard(
+                          title: "Projects",
+                          count: state.projectCount ?? 0,
+                          color: yellowColor,
+                          icon: Icons.layers,
+                          icon2: Icons.chevron_right_rounded,
+                        ),
+                      ] else ...[
                         _StatCard(
                           title: "Beneficiaries",
                           count: 0,
@@ -147,14 +183,16 @@ class _HomePageState extends State<HomePage> {
                           icon: Icons.group,
                           icon2: Icons.chevron_right_rounded,
                         ),
-                      const SizedBox(width: 12),
-                      _StatCard(
-                        title: "Projects",
-                        count: widget.projectCount,
-                        color: yellowColor,
-                        icon: Icons.layers,
-                        icon2: Icons.chevron_right_rounded,
-                      ),
+                        const SizedBox(width: 12),
+                        _StatCard(
+                          title: "Projects",
+                          count: 0,
+                          color: yellowColor,
+                          icon: Icons.layers,
+                          icon2: Icons.chevron_right_rounded,
+                        ),
+                      ],
+                     
                     ],
                   ),
                   const SizedBox(height: 20),
@@ -237,6 +275,9 @@ class _HomePageState extends State<HomePage> {
                               }).toList();
 
                               if (filtered.isEmpty) {
+                                if(user_role == "Project Leader"){
+                                return const Text("please navigate to  projects.");
+                                }
                                 return const Text("No beneficiaries found.");
                               }
 
@@ -376,13 +417,26 @@ class _BeneficiaryCard extends StatelessWidget {
                   ),
                 ],
               ),
-              Text(
-                "ID: $id",
-                style: const TextStyle(
-                  color: primaryColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    "ID",
+                    style: const TextStyle(
+                      color: primaryColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                    ),
+                  ),
+                  Text(
+                    id,
+                    style: const TextStyle(
+                      color: primaryColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

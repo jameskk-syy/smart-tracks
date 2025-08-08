@@ -7,7 +7,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
-import 'package:nusuf/fingerprintService.dart';
 import 'package:nusuf/ui/pages/Enrollment/success_enroll.dart';
 
 class CaptureImagePage extends StatefulWidget {
@@ -87,11 +86,11 @@ class _CaptureImagePageState extends State<CaptureImagePage> {
     }
   }
 
-  Future<void> _initializeFingerprintDevice() async {
-    try {
-      await FingerprintService.initDevice();
-    } catch (e) {}
-  }
+  // Future<void> _initializeFingerprintDevice() async {
+  //   try {
+  //     await FingerprintService.initDevice();
+  //   } catch (e) {}
+  // }
 
   Future<String?> _convertImageToBase64(File imageFile) async {
     try {

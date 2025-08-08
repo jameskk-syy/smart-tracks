@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
 import 'package:nusuf/domain/bloc/auth/bloc/auth_bloc.dart';
 import 'package:nusuf/ui/pages/auth/otp.dart';
 import 'package:nusuf/ui/pages/dashboard.dart';
@@ -18,12 +19,15 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
   bool _acceptedPrivacy = false;
   final AuthBloc _authBloc = AuthBloc();
+  bool _obscurePassword = true;
 
   void _submitForm() {
     if (_formKey.currentState!.validate()) {
       if (!_acceptedPrivacy) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('You must accept the privacy policy.')),
+        IconSnackBar.show(
+          context,
+          snackBarType: SnackBarType.fail,
+          label: "You must accept the privacy policy.",
         );
         return;
       }
@@ -32,14 +36,14 @@ class _LoginPageState extends State<LoginPage> {
         isLoading = true;
       });
 
-       Navigator.push(context, MaterialPageRoute(builder: (context)=> DashboardPage()));
+      //  Navigator.push(context, MaterialPageRoute(builder: (context)=> DashboardPage()));
 
-      // _authBloc.add(
-      //   AuthLoginEvent(
-      //     username: _usernameController.text.trim(),
-      //     password: _passwordController.text.trim(),
-      //   ),
-      // );
+      _authBloc.add(
+        AuthLoginEvent(
+          username: _usernameController.text.trim(),
+          password: _passwordController.text.trim(),
+        ),
+      );
     }
   }
 
@@ -65,26 +69,39 @@ class _LoginPageState extends State<LoginPage> {
           if (state is AuthSuccessState) {
             setState(() => isLoading = false);
 
-            if (state.role == "POI") {
+            if (state.role == "Project Leader" ||
+                state.role == "Community Initiator" 
+              ) {
               Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(builder: (context) => OTPPage()),
               );
             } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text("Access restricted, contact admin"),
-                  backgroundColor: Colors.red,
-                ),
+              IconSnackBar.show(
+                context,
+                snackBarType: SnackBarType.fail,
+                label: "Access restricted, contact admin",
               );
+              // ScaffoldMessenger.of(context).showSnackBar(
+
+              //   SnackBar(
+              //     content: Text("Access restricted, contact admin"),
+              //     backgroundColor: Colors.red,
+              //   ),
+              // );
             }
           } else if (state is AuthErrorState) {
             setState(() => isLoading = false);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: Colors.red,
-              ),
+            // ScaffoldMessenger.of(context).showSnackBar(
+            //   SnackBar(
+            //     content: Text(state.message),
+            //     backgroundColor: Colors.red,
+            //   ),
+            // );
+            IconSnackBar.show(
+              context,
+              snackBarType: SnackBarType.fail,
+              label: state.message,
             );
           }
         },
@@ -175,37 +192,45 @@ class _LoginPageState extends State<LoginPage> {
                                                             horizontal: 12,
                                                           ),
                                                     ),
-                                                validator:
-                                                    (value) =>
-                                                        value == null ||
-                                                                value.isEmpty
-                                                            ? 'Please enter your username'
-                                                            : null,
+                                                validator: (value) =>
+                                                    value == null ||
+                                                        value.isEmpty
+                                                    ? 'Please enter your username'
+                                                    : null,
                                               ),
                                               const SizedBox(height: 16),
                                               TextFormField(
                                                 controller: _passwordController,
-                                                obscureText: true,
-                                                decoration:
-                                                    const InputDecoration(
-                                                      hintText:
-                                                          'Enter Password',
-                                                      filled: true,
-                                                      fillColor: Colors.white,
-                                                      border:
-                                                          OutlineInputBorder(),
-                                                      contentPadding:
-                                                          EdgeInsets.symmetric(
-                                                            vertical: 14,
-                                                            horizontal: 12,
-                                                          ),
+                                                obscureText: _obscurePassword,
+                                                decoration: InputDecoration(
+                                                  hintText: 'Enter Password',
+                                                  filled: true,
+                                                  fillColor: Colors.white,
+                                                  border: OutlineInputBorder(),
+                                                  contentPadding:
+                                                      EdgeInsets.symmetric(
+                                                        vertical: 14,
+                                                        horizontal: 12,
+                                                      ),
+                                                  suffixIcon: IconButton(
+                                                    icon: Icon(
+                                                      _obscurePassword
+                                                          ? Icons.visibility_off
+                                                          : Icons.visibility,
                                                     ),
-                                                validator:
-                                                    (value) =>
-                                                        value == null ||
-                                                                value.isEmpty
-                                                            ? 'Please enter your password'
-                                                            : null,
+                                                    onPressed: () {
+                                                      setState(() {
+                                                        _obscurePassword =
+                                                            !_obscurePassword;
+                                                      });
+                                                    },
+                                                  ),
+                                                ),
+                                                validator: (value) =>
+                                                    value == null ||
+                                                        value.isEmpty
+                                                    ? 'Please enter your password'
+                                                    : null,
                                               ),
                                             ],
                                           ),
@@ -250,9 +275,8 @@ class _LoginPageState extends State<LoginPage> {
                                               value: _acceptedPrivacy,
                                               onChanged: (value) {
                                                 setState(
-                                                  () =>
-                                                      _acceptedPrivacy =
-                                                          value ?? false,
+                                                  () => _acceptedPrivacy =
+                                                      value ?? false,
                                                 );
                                               },
                                               activeColor: primaryColor,

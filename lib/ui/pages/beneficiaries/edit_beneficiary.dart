@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:nusuf/data/beneficiaries/beneficiarydata.dart';
+import 'package:nusuf/domain/apis/UserLocalData/user_local_data.dart';
 import 'package:nusuf/ui/pages/Enrollment/finger_enroll.dart';
+import 'package:nusuf/ui/pages/dashboard.dart';
 
 class EditBeneficiaryPage extends StatefulWidget {
   final BeneficiaryEntity data;
@@ -22,15 +24,39 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
   final TextEditingController longitudeController = TextEditingController();
   final TextEditingController latitudeController = TextEditingController();
 
-  bool locationPicked = false;
+  final List<String> bodyStatusOptions = ['Abled', 'Disabled'];
+  String? selectedBodyStatus;
 
   @override
   void initState() {
     super.initState();
-    setState(() {
-      
-    });
-    _fetchLocation();
+    checkPermission();
+  }
+
+  void checkPermission() async {
+    final loginResponse = await LoginStorageService.getLoginResponse();
+    if (loginResponse?.entity.roles.first.name != "Community Initiator") {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context2) => DashboardPage()),
+      );
+    } else if (loginResponse?.entity.roles.first.name ==
+        "Community Initiator") {
+      _fetchLocation();
+      setState(() {
+        bodyStatusController.text = widget.data.bodyStatus ?? '';
+        if (bodyStatusOptions.contains(widget.data.bodyStatus)) {
+          selectedBodyStatus = widget.data.bodyStatus;
+        } else {
+          selectedBodyStatus = null; // Or default to "Abled" if needed
+        }
+
+        phoneController.text = widget.data.phoneNumber ?? '';
+        householdCountController.text =
+            widget.data.householdCount?.toString() ?? '';
+        ageGroupController.text = widget.data.householdAgeGroup ?? '';
+      });
+    }
   }
 
   Future<void> _fetchLocation() async {
@@ -58,8 +84,6 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
       Position position = await Geolocator.getCurrentPosition(
         desiredAccuracy: LocationAccuracy.high,
       );
-
-      print('Latitude: ${position.latitude}, Longitude: ${position.longitude}');
 
       setState(() {
         latitudeController.text = position.latitude.toString();
@@ -198,9 +222,38 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                       key: _formKey,
                       child: Column(
                         children: [
-                          _buildTextField(
-                            "Select Body Status",
-                            bodyStatusController,
+                          // Body Status as Dropdown
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: DropdownButtonFormField<String>(
+                              value: selectedBodyStatus,
+                              items: bodyStatusOptions.map((status) {
+                                return DropdownMenuItem<String>(
+                                  value: status,
+                                  child: Text(status),
+                                );
+                              }).toList(),
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedBodyStatus = value!;
+                                  bodyStatusController.text = value;
+                                });
+                              },
+                              decoration: InputDecoration(
+                                hintText: 'Select Body Status',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 14,
+                                ),
+                              ),
+                              validator: (value) =>
+                                  value == null || value.isEmpty
+                                  ? 'This field is required'
+                                  : null,
+                            ),
                           ),
                           _buildTextField(
                             "Enter Phone Number",
@@ -217,12 +270,12 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                           _buildTextField(
                             "Enter Longitude",
                             longitudeController,
-                            enabled: true,
+                            enabled: false,
                           ),
                           _buildTextField(
                             "Enter Latitude",
                             latitudeController,
-                            enabled: true,
+                            enabled: false,
                           ),
                         ],
                       ),
@@ -234,18 +287,17 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder:
-                                  (context2) => EnrollBeneficiaryPage(
-                                    id: widget.data.id,
-                                    bodyStatus: bodyStatusController.text,
-                                    phone: phoneController.text,
-                                    householdCount:
-                                        householdCountController.text,
-                                      fullName: "${widget.data.firstName} ${widget.data.lastName}",
-                                    ageGroup: ageGroupController.text,
-                                    longitude: longitudeController.text,
-                                    latitude: latitudeController.text,
-                                  ),
+                              builder: (context2) => EnrollBeneficiaryPage(
+                                id: widget.data.id,
+                                bodyStatus: bodyStatusController.text,
+                                phone: phoneController.text,
+                                householdCount: householdCountController.text,
+                                fullName:
+                                    "${widget.data.firstName} ${widget.data.lastName}",
+                                ageGroup: ageGroupController.text,
+                                longitude: longitudeController.text,
+                                latitude: latitudeController.text,
+                              ),
                             ),
                           );
                         }
@@ -296,11 +348,8 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
             vertical: 14,
           ),
         ),
-        validator:
-            (value) =>
-                value == null || value.isEmpty
-                    ? 'This field is required'
-                    : null,
+        validator: (value) =>
+            value == null || value.isEmpty ? 'This field is required' : null,
       ),
     );
   }

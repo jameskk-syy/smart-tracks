@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:nusuf/domain/apis/api.dart';
+import 'package:nusuf/domain/auth_interceptor/auth_interceptor.dart';
 import 'package:nusuf/domain/responses/attendance/attended%20.dart';
 import 'package:nusuf/domain/responses/attendance/attendenance.dart';
 import 'package:nusuf/ui/pages/attendance/id_identification.dart';
@@ -11,7 +12,7 @@ class AttendanceRepositorys {
   ) async {
     try {
       final url = Uri.parse(
-        "${ApiConstants.baseUrl}/beneficiary/get-beneficiaries-by-village?village=Bulindo",
+        "${ApiConstants.baseUrl}/beneficiary/get-beneficiaries-by-village?village=$village",
       );
 
       final response = await http.get(
@@ -36,7 +37,7 @@ class AttendanceRepositorys {
   ) async {
     try {
       final url = Uri.parse(
-        "${ApiConstants.baseUrl}/attendance/get-attendance-by-village/bulindo",
+        "${ApiConstants.baseUrl}/attendance/get-attendance-per-project/$village",
       );
 
       final response = await http.get(
@@ -49,11 +50,12 @@ class AttendanceRepositorys {
         print("data: $decoded");
         return AttendanceResponses.fromJson(decoded);
       } else {
-        throw Exception('Failed to find beneficiary: ${response.statusCode}');
+        final error = jsonDecode(response.body);
+        throw error['message'] ?? 'Failed to get beneiciaryf';
       }
     } catch (error) {
       print("error: $error");
-      throw Exception('Failed to find beneficiary: $error');
+      throw error;
     }
   }
   static Future<AttendanceMarkResponse> markAttendance({
@@ -61,9 +63,10 @@ class AttendanceRepositorys {
   required String idNumber,
 }) async {
   final url = Uri.parse(
-    "http://197.155.71.138:9571/api/v1/attendance/mark-attendance/$idNumber",
+    "${ApiConstants.baseUrl}/attendance/mark-attendance/$idNumber",
   );
-
+  final headers =  await AuthInterceptor.getAuthHeaders();
+  print("Resetting password for headers  for  login: $headers");
   final body = jsonEncode({
     "projectId": projectId,
   });
@@ -71,7 +74,7 @@ class AttendanceRepositorys {
   try {
     final response = await http.post(
       url,
-      headers: {'Content-Type': 'application/json'},
+      headers: headers,
       body: body,
     );
 
@@ -80,10 +83,10 @@ class AttendanceRepositorys {
       return AttendanceMarkResponse.fromJson(decoded);
     } else {
       final error = jsonDecode(response.body);
-      throw Exception(error['message'] ?? 'Failed to mark attendance');
+      throw error['message'] ?? 'Failed to mark attendance';
     }
   } catch (e) {
-    throw Exception("Error marking attendance: $e");
+     throw  e;
   }
 }
 

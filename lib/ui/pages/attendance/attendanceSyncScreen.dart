@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
 import 'package:nusuf/Core/Helper/db_helper.dart';
 import 'package:nusuf/data/projects/project.dart';
+import 'package:nusuf/domain/apis/UserLocalData/user_local_data.dart';
 import 'package:nusuf/domain/bloc/Offline/bloc/datasync_bloc.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/beneficiary_all.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
@@ -19,7 +20,8 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
   static const primaryRed = Color(0xFFB40001);
   static const yellow = Color(0xFFFEC200);
   static const lightRed = Color(0xFFF8DCDC);
-
+  String villageName = "";
+  String district = "";
   final DatasyncBloc _datasyncBloc = DatasyncBloc();
 
   int beneficiaryCount = 0;
@@ -27,7 +29,7 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
 
   bool isBeneficiariesLoading = false;
   bool isProjectsLoading = false;
-
+  String community = "";
   late BeneficiaryResponse downloadedBeneficiaries;
   late List<Project> downloadedProjects;
   final dbHelper = DbHelper();
@@ -43,6 +45,9 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
         Overlay.of(context),
         CustomSnackBar.success(message: "Beneficiaries saved locally!"),
       );
+      print(
+        "Beneficiaries saved locally: ${downloadedBeneficiaries.entity[4].image}",
+      );
     } catch (e) {
       showTopSnackBar(
         Overlay.of(context),
@@ -52,6 +57,22 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
       setState(() {
         isBeneficiariesLoading = false;
       });
+    }
+  }
+
+  void getVillage() async {
+    final loginResponse = await LoginStorageService.getLoginResponse();
+    setState(() {
+      villageName = loginResponse?.entity.village ?? "";
+      community = loginResponse?.entity.community ?? "";
+      district = loginResponse?.entity.district ?? "";
+    });
+    if(loginResponse?.entity.roles.first.name == "COMMUNITY INITIATOR") {
+      print("Community Initiator");
+      _datasyncBloc.add(DataByCommunity(villageName: community));
+    } else {
+      print("Not Community Initiator");
+      _datasyncBloc.add(DatasyncIntialEvent(villageName: community));
     }
   }
 
@@ -82,7 +103,7 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
     try {
       final response = await dbHelper.getAllBeneficiaries();
       for (var b in response) {
-        print(b);
+        print(b.image);
       }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -97,9 +118,12 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
       for (var project in response) {
         print('Project: ${project.projectName}');
         for (var b in project.beneficiaries) {
-          print(b.age);
+          print("maina ${b.image}");
         }
       }
+
+      // final  response2 =  await dbHelper.getBeneficiaryByIdNumber("738583454");
+      // print("maina 2 ${response2?.image}");
     } catch (e) {
       ScaffoldMessenger.of(
         context,
@@ -108,13 +132,13 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
   }
 
   void _onSyncAll() {
-    _datasyncBloc.add(DatasyncIntialEvent());
+  
   }
 
   @override
   void initState() {
     super.initState();
-    _datasyncBloc.add(DatasyncIntialEvent());
+    getVillage();
   }
 
   @override
@@ -132,7 +156,7 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
             IconSnackBar.show(
               context,
               snackBarType: SnackBarType.fail,
-              label:  state.error,
+              label: state.error,
             );
           }
         },
@@ -175,9 +199,9 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
                   const Divider(height: 24, thickness: 1),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: const [
+                    children: [
                       Row(
-                        children: [
+                        children: const [
                           Icon(Icons.location_on, color: primaryRed, size: 20),
                           SizedBox(width: 4),
                           Text(
@@ -189,7 +213,13 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
                           ),
                         ],
                       ),
-                      Text("Gulu County", style: TextStyle(fontSize: 14)),
+                      Text(
+                        [
+                          if (district.isNotEmpty) district,
+                          if (villageName.isNotEmpty) villageName,
+                        ].join(', '),
+                        style: const TextStyle(fontSize: 14),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),

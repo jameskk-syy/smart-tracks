@@ -7,6 +7,12 @@ class ProjectsInitial extends ProjectsState {}
 class ProjectsActionState extends ProjectsState{}
 
 class ProjectsLoading extends ProjectsState {}
+class ProjectsUpdateSuccess extends ProjectsActionState {}
+class ProjectsUpdateFailure extends ProjectsActionState {
+  final String message;
+
+  ProjectsUpdateFailure(this.message);
+}
 class ProjectsLoaded extends ProjectsState {
   final int count;
   final String villageName;

@@ -8,8 +8,23 @@ class AuthLoginEvent extends AuthEvent{
 
   AuthLoginEvent({required this.username, required this.password});
 }
-class  AuthResetPassword extends AuthEvent{
-  
-}
 
+class AuthVerifyOtpEvent extends AuthEvent{
+  final String otp;
+
+  AuthVerifyOtpEvent({required this.otp});
+}
+class  AuthResetPassword extends AuthEvent{
+    final String previousPassword;
+    final String email;
+    final String password;
+
+    AuthResetPassword({
+      required this.previousPassword,
+      required this.email,
+      required this.password,
+    });
+}
+class AuthLogoutEvent extends AuthEvent {
+}
 

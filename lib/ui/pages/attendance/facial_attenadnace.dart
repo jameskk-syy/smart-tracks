@@ -7,6 +7,7 @@ import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
+import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
@@ -36,6 +37,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
   File? _capturedImage;
   String? _fetchedImageBase64;
   bool _isVerifying = false;
+  bool faceNotSame=  false;
   bool _isModelLoaded = false;
   Interpreter? _interpreter;
 
@@ -43,7 +45,16 @@ class _FacialAttendanceState extends State<FacialAttendance> {
   void initState() {
     super.initState();
     _loadModel();
-    _beneficiaryBloc.add(ClassGetBeneficiaryEvent(idNumber: widget.idNumber));
+    _loadBeneficiary();
+  }
+
+  void _loadBeneficiary() async {
+    final isConnected = await checkInternetConnection();
+    if (isConnected) {
+      _beneficiaryBloc.add(ClassGetBeneficiaryEvent(idNumber: widget.idNumber));
+    } else {
+      _beneficiaryBloc.add(LoadBeneficiaryOffline(widget.idNumber));
+    }
   }
 
   Future<void> _loadModel() async {
@@ -70,9 +81,11 @@ class _FacialAttendanceState extends State<FacialAttendance> {
     final faces = await faceDetector.processImage(inputImage);
 
     if (faces.isEmpty) {
-      ScaffoldMessenger.of(
+      IconSnackBar.show(
         context,
-      ).showSnackBar(const SnackBar(content: Text("❌ No face detected")));
+        snackBarType: SnackBarType.fail,
+        label: "❌ No face detected",
+      );
       return;
     }
 
@@ -161,7 +174,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
 
       print("my  similarity is $similarity");
 
-      if (similarity > 0.7) {
+      if (similarity >= 0.65) {
         _beneficiaryBloc.add(
           MarkAttendanceEvent(
             projectId: widget.projectId,
@@ -172,11 +185,11 @@ class _FacialAttendanceState extends State<FacialAttendance> {
         //   Overlay.of(context),
         //   CustomSnackBar.success(message: "✅ Face verified successfully"),
         // );
-        IconSnackBar.show(
-          context,
-          snackBarType: SnackBarType.success,
-          label: "✅ Face verified successfully",
-        );
+        // IconSnackBar.show(
+        //   context,
+        //   snackBarType: SnackBarType.success,
+        //   label: "✅ Face verified successfully",
+        // );
       } else {
         // showTopSnackBar(
         //   Overlay.of(context),
@@ -185,12 +198,10 @@ class _FacialAttendanceState extends State<FacialAttendance> {
         //         "❌ Face verification failed (Similarity: ${similarity.toStringAsFixed(3)})",
         //   ),
         // );
-
         IconSnackBar.show(
           context,
           snackBarType: SnackBarType.fail,
-          label:
-              "❌ Face verification failed (Similarity: ${similarity.toStringAsFixed(3)})",
+          label: "Image not the same",
         );
       }
     } catch (e) {
@@ -237,6 +248,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
               }
             }
           } else if (state is BeneficiaryError) {
+
             showTopSnackBar(
               Overlay.of(context),
               CustomSnackBar.error(message: state.message),
@@ -252,17 +264,22 @@ class _FacialAttendanceState extends State<FacialAttendance> {
         builder: (context, state) {
           return Column(
             children: [
-              const SafeArea(
+              SafeArea(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Icon(
-                        Icons.arrow_back_ios_new_outlined,
-                        color: Colors.white,
-                      ),
-                      Text(
+                        IconButton(
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_outlined,
+                          color: Colors.white,
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        ),
+                      const Text(
                         "Beneficiaries",
                         style: TextStyle(
                           fontSize: 18,
@@ -270,7 +287,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                           color: Colors.white,
                         ),
                       ),
-                      Icon(Icons.account_circle_outlined, color: Colors.white),
+                      const Icon(Icons.account_circle_outlined, color: Colors.white),
                     ],
                   ),
                 ),
@@ -288,20 +305,25 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        GestureDetector(
-                          onTap: _captureImage,
-                          child: _capturedImage == null
-                              ? Image.asset(
-                                  'assets/images/face.png',
-                                  height: 120,
-                                  width: 120,
-                                )
-                              : Image.file(
-                                  _capturedImage!,
-                                  height: 120,
-                                  width: 120,
-                                  fit: BoxFit.cover,
-                                ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            GestureDetector(
+                              onTap: _captureImage,
+                              child: _capturedImage == null
+                                  ? Image.asset(
+                                      'assets/images/face.png',
+                                      height: 120,
+                                      width: 120,
+                                    )
+                                  : Image.file(
+                                      _capturedImage!,
+                                      height: 120,
+                                      width: 120,
+                                      fit: BoxFit.cover,
+                                    ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 32),
                         const Text(

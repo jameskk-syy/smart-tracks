@@ -3,10 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
 import 'package:nusuf/Core/Helper/db_helper.dart';
 import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
+import 'package:nusuf/domain/apis/UserLocalData/user_local_data.dart';
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
 import 'package:nusuf/ui/pages/beneficiaries/beneficiary_details.dart';
-import 'package:top_snackbar_flutter/custom_snack_bar.dart';
-import 'package:top_snackbar_flutter/top_snack_bar.dart';
 
 class BeneficiariesList extends StatefulWidget {
   final String username;
@@ -30,7 +29,11 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
   final BeneficiaryBloc _beneficiaryBloc = BeneficiaryBloc();
   String _searchQuery = "";
   final DbHelper dbHelper = DbHelper();
+  String villageName = "";
+  String district = "";
+  String user_role = "";
   bool isInternetAvailable = false;
+
   @override
   void initState() {
     super.initState();
@@ -39,15 +42,15 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
 
   void checkConnectionAndFetch() async {
     bool isConnected = await checkInternetConnection();
-
+    final loginResponse = await LoginStorageService.getLoginResponse();
+    setState(() {
+      villageName = loginResponse?.entity.community ?? "";
+      district = loginResponse?.entity.district ?? "";
+      user_role = loginResponse?.entity.roles.first.name ?? "";
+    });
     if (isConnected) {
       setState(() => isInternetAvailable = true);
-      _beneficiaryBloc.add(LoadBeneficiaryData());
-
-      // showTopSnackBar(
-      //   Overlay.of(context),
-      //   CustomSnackBar.success(message: "You are connected to internet"),
-      // );
+      _beneficiaryBloc.add(LoadBeneficiaryData(villageName: villageName));
     } else {
       setState(() => isInternetAvailable = false);
 
@@ -55,11 +58,6 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
         final localBeneficiaries = await dbHelper.getAllBeneficiaries();
         _beneficiaryBloc.add(LoadBeneficiariesFromDb(localBeneficiaries));
       } catch (e) {
-        // showTopSnackBar(
-        //   Overlay.of(context),
-        //   CustomSnackBar.error(message: "Failed to load offline data: $e"),
-        // );
-
         IconSnackBar.show(
           context,
           snackBarType: SnackBarType.fail,
@@ -85,6 +83,10 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
       body: BlocBuilder<BeneficiaryBloc, BeneficiaryState>(
         bloc: _beneficiaryBloc,
         builder: (context, state) {
+          // Determine counts for stat cards - fallback to widget props if state not loaded yet
+          final projectCountToShow = (state is BeneficiaryLoaded) ? state.projectCount : widget.projectCount;
+          final beneficiaryCountToShow = (state is BeneficiaryLoaded) ? 0 : widget.beneficiaryCount;
+
           return SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
@@ -125,28 +127,30 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        widget.location,
-                        style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 14,
-                        ),
+                        [
+                          if (district.isNotEmpty) district,
+                          if (villageName.isNotEmpty) villageName,
+                        ].join(', '),
+                        style: const TextStyle(fontSize: 14),
                       ),
                     ],
                   ),
                   const Divider(color: Colors.grey, thickness: 1, height: 12),
                   const SizedBox(height: 16),
+
+                  /// Stat Cards — always visible
                   Column(
                     children: [
                       _StatCard(
                         title: "Total",
-                        count: widget.projectCount,
+                        count: projectCountToShow,
                         color: primaryColor,
                         title2: 'Projects',
                       ),
                       const SizedBox(height: 4),
                       _StatCard(
                         title: "Total Payout to",
-                        count: widget.beneficiaryCount,
+                        count: beneficiaryCountToShow,
                         color: yellowColor,
                         title2: 'Beneficiaries',
                       ),
@@ -181,6 +185,7 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
                           ),
                         ),
                         const SizedBox(height: 12),
+
                         if (state is BeneficiaryLoading)
                           const Center(
                             child: Padding(
@@ -201,11 +206,9 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
                             builder: (context) {
                               final allBeneficiaries = state.response.entity;
                               final filtered = allBeneficiaries.where((b) {
-                                final fullName = "${b.firstName} ${b.lastName}"
-                                    .toLowerCase();
+                                final fullName = "${b.firstName} ${b.lastName}".toLowerCase();
                                 final id = b.idNumber?.toLowerCase() ?? '';
-                                return fullName.contains(_searchQuery) ||
-                                    id.contains(_searchQuery);
+                                return fullName.contains(_searchQuery) || id.contains(_searchQuery);
                               }).toList();
 
                               if (filtered.isEmpty) {
@@ -366,13 +369,26 @@ class _BeneficiaryCard extends StatelessWidget {
                   ),
                 ],
               ),
-              Text(
-                "ID: $id",
-                style: const TextStyle(
-                  color: primaryColor,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 12,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    "ID",
+                    style: const TextStyle(
+                      color: primaryColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                    ),
+                  ),
+                  Text(
+                    id,
+                    style: const TextStyle(
+                      color: primaryColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

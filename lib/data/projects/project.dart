@@ -29,23 +29,32 @@ class Project {
     required this.beneficiaries,
   });
 
-  factory Project.fromJson(Map<String, dynamic> json) {
-    return Project(
-      id: json['id'],
-      projectName: json['projectName'],
-      projectDescription: json['projectDescription'] ?? "NA",
-      startDate: json['startDate'],
-      endDate: json['endDate'],
-      villageName: json['villageName'],
-      dailyRate: json['dailyRate'],
-      projectId: json['projectId'],
-      budget: json['budget'],
-      beneficiaryIds: List<int>.from(json['beneficiaryIds'] ?? []),
-      beneficiaryCount: json['beneficiaryCount'],
-      beneficiaries: (json['beneficiaries'] as List<dynamic>?)
-              ?.map((e) => Beneficiary.fromJson(e))
-              .toList() ??
-          [],
-    );
-  }
+factory Project.fromJson(Map<String, dynamic> json) {
+  return Project(
+    id: json['id'] is int ? json['id'] : int.tryParse(json['id'].toString()) ?? 0,
+    projectName: json['projectName']?.toString() ?? "",
+    projectDescription: json['projectDescription']?.toString() ?? "NA",
+    startDate: json['startDate']?.toString() ?? '',
+    endDate: json['endDate']?.toString() ?? '',
+    villageName: json['villageName']?.toString() ?? '',
+    dailyRate: (json['dailyRate'] is num)
+        ? (json['dailyRate'] as num).toDouble()
+        : double.tryParse(json['dailyRate'].toString()) ?? 0.0,
+    projectId: json['projectId']?.toString() ?? '',
+    budget: (json['budget'] is num)
+        ? (json['budget'] as num).toDouble()
+        : double.tryParse(json['budget'].toString()) ?? 0.0,
+    beneficiaryIds: (json['beneficiaryIds'] as List<dynamic>?)
+            ?.map((e) => e is int ? e : int.tryParse(e.toString()) ?? 0)
+            .toList() ??
+        [],
+    beneficiaryCount: json['beneficiaryCount'] is int
+        ? json['beneficiaryCount']
+        : int.tryParse(json['beneficiaryCount'].toString()) ?? 0,
+    beneficiaries: (json['beneficiaries'] as List<dynamic>?)
+            ?.map((e) => Beneficiary.fromJson(e))
+            .toList() ??
+        [],
+  );
+}
 }

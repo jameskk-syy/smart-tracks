@@ -5,7 +5,9 @@ import 'package:nusuf/Core/Helper/db_helper.dart';
 import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
 import 'package:nusuf/data/beneficiaries/beneficiary.dart';
 import 'package:nusuf/data/projects/project.dart';
+import 'package:nusuf/domain/apis/UserLocalData/user_local_data.dart';
 import 'package:nusuf/domain/bloc/projects/projects_bloc.dart';
+import 'package:nusuf/ui/pages/dashboard.dart';
 import 'package:nusuf/ui/pages/projects/project_details.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
@@ -22,31 +24,62 @@ class ProjectPage extends StatefulWidget {
 }
 
 class _ProjectPageState extends State<ProjectPage> {
-  late ProjectsBloc _projectsBloc;
+  final ProjectsBloc _projectsBloc = new ProjectsBloc();
   TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
   final DbHelper dbHelper = DbHelper();
+  String villageName = "";
+  String district = "";
+  String user_name = "";
+  String user_role = "";
+  int projectId = 0;
+  int userId = 0;
   bool isInternetAvailable = false;
 
   @override
   void initState() {
     super.initState();
-    _projectsBloc = ProjectsBloc();
     checkConnectionAndFetch();
   }
 
   void checkConnectionAndFetch() async {
     bool isConnected = await checkInternetConnection();
-
+    final loginResponse = await LoginStorageService.getLoginResponse();
+    setState(() {
+      villageName = loginResponse?.entity.village ?? "";
+      district = loginResponse?.entity.district ?? "";
+      userId = loginResponse?.entity.id ?? 0;
+      user_role = loginResponse?.entity.roles.first.name ?? "";
+      user_name = "${loginResponse?.entity.firstName ?? ""} ${loginResponse?.entity.lastName ?? ""}";
+      projectId = loginResponse?.entity.id ?? 0;
+    });
     if (isConnected) {
+      if (loginResponse?.entity.roles.first.name != "Project Leader") {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context2) => DashboardPage()),
+        );
+      }
       setState(() => isInternetAvailable = true);
-      _projectsBloc.add(FetchProjectsAndCount(villageName: "Bulindo"));
+      _projectsBloc.add(
+        FetchProjectsAndCount(
+          villageName: villageName,
+          projectId: projectId,
+          userId: userId,
+        ),
+      );
 
       // showTopSnackBar(
       //   Overlay.of(context),
       //   CustomSnackBar.success(message: "You are connected to internet"),
       // );
     } else {
+      if (loginResponse?.entity.roles.first.name != "Project Leader") {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context2) => DashboardPage()),
+        );
+      }
       setState(() => isInternetAvailable = false);
 
       try {
@@ -96,6 +129,7 @@ class _ProjectPageState extends State<ProjectPage> {
         listener: (context, state) {},
         builder: (context, state) {
           int beneficiaryCount = 0;
+          int beneficiaryCounts = 0;
           int projectCount = 0;
           List<Project> projects = [];
 
@@ -134,6 +168,29 @@ class _ProjectPageState extends State<ProjectPage> {
                   const Text("Please select Project to proceed"),
                   const Divider(thickness: 1),
                   const SizedBox(height: 12),
+
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            user_name,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      Text(
+                        user_role,
+                        style: const TextStyle(fontSize: 15),
+                      ),
+                    ],
+                  ),
+                  const Divider(thickness: 1),
+                  const SizedBox(height: 12),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -150,7 +207,13 @@ class _ProjectPageState extends State<ProjectPage> {
                           ),
                         ],
                       ),
-                      Text(widget.location),
+                      Text(
+                        [
+                          if (district.isNotEmpty) district,
+                          if (villageName.isNotEmpty) villageName,
+                        ].join(', '),
+                        style: const TextStyle(fontSize: 14),
+                      ),
                     ],
                   ),
                   const Divider(thickness: 1),
@@ -211,11 +274,12 @@ class _ProjectPageState extends State<ProjectPage> {
                                 location:
                                     (project.villageName?.isNotEmpty ?? false)
                                     ? project.villageName!
-                                    : 'NA',
+                                    : '',
                                 projectId: project.projectId ?? '',
                                 id: project.id,
                                 beneficiariesList: project.beneficiaries,
-                                beneficiaries: project.beneficiaryCount,
+                                beneficiaries:
+                                    project.beneficiaries.length ?? 0,
                               );
                             },
                           ),
@@ -270,7 +334,7 @@ class _StatCard extends StatelessWidget {
                 ),
               ),
               Text(
-                title2 == "Allocated" ? "UGHS" : title2,
+                title2 == "Allocated" ? "UGX" : title2,
                 style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,

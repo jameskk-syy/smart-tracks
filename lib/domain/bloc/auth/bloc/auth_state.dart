@@ -15,8 +15,25 @@ class AuthSuccessState extends AuthActionState {
   AuthSuccessState({required this.role});
 }
 
+class AuthResetSuccessState extends AuthActionState {
+  final String message;
+
+  AuthResetSuccessState({required this.message});
+}
+
+
+class AuthOtpVerification extends AuthActionState {
+  final String message;
+
+  AuthOtpVerification({required this.message});
+}
+
 class AuthErrorState extends AuthActionState {
   final String message;
 
   AuthErrorState(this.message);
 }
+
+class AuthLoggedOutState extends AuthActionState {
+}
+

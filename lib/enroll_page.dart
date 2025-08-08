@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'fingerprintService.dart';
 
 class EnrollPage extends StatefulWidget {
   const EnrollPage({super.key});
@@ -23,15 +22,15 @@ class _EnrollPageState extends State<EnrollPage> {
 
     try {
       // Start listening to fingerprint scan updates
-      FingerprintService.streamEnroll().listen((scanData) {
-        setState(() {
-          _imageBytes = scanData.imageBytes;
-          _quality = scanData.quality;
-          _liveness = scanData.liveness;
-        });
-      });
+      // FingerprintService.streamEnroll().listen((scanData) {
+      //   setState(() {
+      //     _imageBytes = scanData.imageBytes;
+      //     _quality = scanData.quality;
+      //     _liveness = scanData.liveness;
+      //   });
+      // });
 
-      await FingerprintService.enroll("123", "John Doe");
+      // await FingerprintService.enroll("123", "John Doe");
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Enrollment successful')),

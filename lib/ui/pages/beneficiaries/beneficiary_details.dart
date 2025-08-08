@@ -116,6 +116,7 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
 
                       if (state is SingleBeneficiaryLoaded) {
                         final data = state.response.entity;
+                        print("my  data  image  is ${data.image}");
                         return SingleChildScrollView(
                           child: Column(
                             children: [
@@ -249,31 +250,32 @@ class _BeneficiaryDetailPageState extends State<BeneficiaryDetailPage> {
                                 ),
                               ),
                               const SizedBox(height: 12),
-                              ElevatedButton(
-                                onPressed: () {},
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: yellowColor,
-                                  foregroundColor: Colors.white,
-                                  minimumSize: const Size.fromHeight(48),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: const [
-                                    Icon(
-                                      Icons.calendar_month,
-                                      color: Colors.white,
-                                    ),
-                                    Text(
-                                      "Record Attendance",
-                                      style: TextStyle(color: redColor),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              //   ElevatedButton(
+                              //     onPressed: () {},
+                              //     style: ElevatedButton.styleFrom(
+                              //       backgroundColor: yellowColor,
+                              //       foregroundColor: Colors.white,
+                              //       minimumSize: const Size.fromHeight(48),
+                              //       shape: RoundedRectangleBorder(
+                              //         borderRadius: BorderRadius.circular(6),
+                              //       ),
+                              //     ),
+                              //     child: Row(
+                              //       mainAxisAlignment:
+                              //           MainAxisAlignment.spaceBetween,
+                              //       children: const [
+                              //         Icon(
+                              //           Icons.calendar_month,
+                              //           color: Colors.white,
+                              //         ),
+                              //         Text(
+                              //           "Record Attendance",
+                              //           style: TextStyle(color: redColor),
+                              //         ),
+                              //       ],
+                              //     ),
+                              //   ),
+                              // ],
                             ],
                           ),
                         );

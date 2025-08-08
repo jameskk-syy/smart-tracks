@@ -6,11 +6,13 @@ abstract class BeneficiaryState {}
 class BeneficiaryInitial extends BeneficiaryState {}
 class BeneficiaryLoaded extends BeneficiaryState {
   final BeneficiaryResponse response;
-  final VillageCount count;
+  final int count;
+  final  int  projectCount;
 
   BeneficiaryLoaded({
     required this.response,
     required this.count,
+    required this.projectCount,
   });
 }
 
@@ -18,6 +20,13 @@ class BeneficialCountState extends BeneficiaryActionState {
   final VillageCount response;
 
   BeneficialCountState({required this.response});
+}
+
+class BeneficiaryVillagesLoaded extends BeneficiaryState{
+  final VillageResponses response;
+
+  BeneficiaryVillagesLoaded({required this.response});
+
 }
 
 class BeneficiaryLoading extends BeneficiaryState {}
@@ -44,4 +53,16 @@ class VerifyFacialImageSuccessState extends BeneficiaryActionState {}
 
 class VerifyFacialImageFailedState extends BeneficiaryActionState {}
 class MarkFacialImageFailedState extends BeneficiaryActionState {}
+class BeneficiaryCreate  extends BeneficiaryActionState {
+  final String message;
+
+  BeneficiaryCreate({required this.message});
+
+}
+class BeneficiaryAdderror extends BeneficiaryActionState {
+  final String message;
+
+  BeneficiaryAdderror({required this.message});
+
+}
 

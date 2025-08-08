@@ -22,7 +22,7 @@ class AttendanceResponses {
 
 class AttendanceEntity {
   final String? beneficiaryFullName;
-  final String? idNumber;
+  final int? idNumber;
   final int? date;
   final int? checkInTime;
   final int? checkOutTime;
@@ -43,8 +43,8 @@ class AttendanceEntity {
 
   factory AttendanceEntity.fromJson(Map<String, dynamic> json) {
     return AttendanceEntity(
-      beneficiaryFullName: json['beneficiaryFullName'],
-      idNumber: json['idNumber'],
+      beneficiaryFullName: json['beneficiaryName'],
+      idNumber: json['beneficiaryId'],
       date: json['date'],
       checkInTime: json['checkInTime'],
       checkOutTime: json['checkOutTime'],

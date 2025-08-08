@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nusuf/domain/bloc/fingerprint/bloc/user_bloc.dart';
 import 'package:nusuf/domain/bloc/fingerprint/user.dart';
-import 'package:nusuf/fingerprintService.dart';
 
 class FingerPrintAttendance extends StatefulWidget {
   final String idNumber;
@@ -36,38 +35,38 @@ class _FingerPrintAttendanceState extends State<FingerPrintAttendance> {
     _userBloc.add(FetchAllUsersEvent());
   }
 
-  void _startVerification() async {
-    setState(() {
-      _isVerifying = true;
-      _resultText = null;
-    });
+  // void _startVerification() async {
+  //   setState(() {
+  //     _isVerifying = true;
+  //     _resultText = null;
+  //   });
 
-    try {
-      FingerprintService.streamVerify().listen((scanData) {
-        setState(() {
-          _quality = scanData.quality;
-          progressValue = _quality / 100;
-          _fingerImage = scanData.imageBytes;
-          _liveness = scanData.liveness;
-        });
-      });
+  //   try {
+  //     FingerprintService.streamVerify().listen((scanData) {
+  //       setState(() {
+  //         _quality = scanData.quality;
+  //         progressValue = _quality / 100;
+  //         _fingerImage = scanData.imageBytes;
+  //         _liveness = scanData.liveness;
+  //       });
+  //     });
 
-      final result = await FingerprintService.verify(users);
+  //     final result = await FingerprintService.verify(users);
 
-      setState(() {
-        _resultText =
-            result['matched'] == true
-                ? "Matched: ${result['userName']} (Similarity: ${result['lastName']}%)"
-                : "No match found.";
-      });
-    } catch (e) {
-      Fluttertoast.showToast(msg: "Verification failed: $e");
-    } finally {
-      setState(() {
-        _isVerifying = false;
-      });
-    }
-  }
+  //     setState(() {
+  //       _resultText =
+  //           result['matched'] == true
+  //               ? "Matched: ${result['userName']} (Similarity: ${result['lastName']}%)"
+  //               : "No match found.";
+  //     });
+  //   } catch (e) {
+  //     Fluttertoast.showToast(msg: "Verification failed: $e");
+  //   } finally {
+  //     setState(() {
+  //       _isVerifying = false;
+  //     });
+  //   }
+  // }
   @override
   Widget build(BuildContext context) {
     const redColor = Color(0xFFB40001);

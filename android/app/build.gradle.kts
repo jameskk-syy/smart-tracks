@@ -40,7 +40,6 @@ android {
 }
 
 dependencies {
-    implementation(files("libs/TrustFinger_v3.3.0.3.jar"))
 }
 
 flutter {

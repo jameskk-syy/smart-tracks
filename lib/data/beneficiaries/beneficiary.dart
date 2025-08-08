@@ -15,7 +15,6 @@ class Beneficiary {
   final String village;
   final String region;
 
-  // Add other optional fields if your backend returns them
   final int? noOfHouseHoldMembers;
   final int? ageGroup;
   final String? community;
@@ -41,9 +40,17 @@ class Beneficiary {
     this.community,
   });
 
+  /// Helper to safely parse integers
+  static int? tryParseInt(dynamic value) {
+    if (value == null) return null;
+    if (value is int) return value;
+    if (value is String) return int.tryParse(value);
+    return null;
+  }
+
   factory Beneficiary.fromJson(Map<String, dynamic> json) {
     return Beneficiary(
-      id: json['id'],
+      id: json['id'] ?? 0,
       firstName: json['firstName'] ?? '',
       lastName: json['lastName'] ?? '',
       idNumber: json['idNumber'] ?? '',
@@ -52,15 +59,15 @@ class Beneficiary {
       gender: json['gender'] ?? '',
       bodyStatus: json['bodyStatus'] ?? '',
       district: json['district'] ?? '',
-      county: json['county'] ?? '',
-      image: json['image'] as String?,
-      subCounty: json['subCounty'] ?? '',
+      county: json['county'] ?? '', // make sure this field exists in response
+      image: json['image'] != null && json['image'] != '' ? json['image'] : null,
+      subCounty: json['subCounty'] ?? '', // make sure this field exists in response
       parish: json['parish'] ?? '',
       village: json['village'] ?? '',
       region: json['region'] ?? '',
-      noOfHouseHoldMembers: json['noOfHouseHoldMembers'] as int?,
-      ageGroup: json['ageGroup'] as int?,
-      community: json['community'] as String?,
+      noOfHouseHoldMembers: tryParseInt(json['noOfHouseHoldMembers']),
+      ageGroup: tryParseInt(json['ageGroup']),
+      community: json['community'] as String?, // optional
     );
   }
 }

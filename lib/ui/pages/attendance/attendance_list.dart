@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
+import 'package:nusuf/domain/apis/UserLocalData/user_local_data.dart';
 import 'package:nusuf/domain/bloc/attendance/attendance_bloc.dart';
-
 
 class AttendanceList extends StatefulWidget {
   const AttendanceList({Key? key}) : super(key: key);
@@ -13,11 +16,57 @@ class AttendanceList extends StatefulWidget {
 class _AttendanceListState extends State<AttendanceList> {
   static const primaryColor = Color(0xFFB40001);
   final AttendanceBlocs _attendanceBlocs = AttendanceBlocs();
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
+  String villageName = "";
+  String district = "";
+  bool isInternetAvailable = false;
   @override
   void initState() {
     super.initState();
-    _attendanceBlocs.add(GetAllAtendance());
+    checkConnectionAndFetch();
+  }
+
+  Future<String?> getId() async {
+  final token = await _secureStorage.read(key: 'project_id');
+  return token;
+}
+
+  void checkConnectionAndFetch() async {
+    bool isConnected = await checkInternetConnection();
+    final loginResponse = await LoginStorageService.getLoginResponse();
+    setState(() {
+      villageName = loginResponse?.entity.village ?? "";
+      district = loginResponse?.entity.district ?? "";
+    });
+    if (isConnected) {
+      String ? projectId = await getId();
+      setState(() => isInternetAvailable = true);
+      if(projectId !=null){
+      _attendanceBlocs.add(GetAllAtendance(projectId));
+      }
+
+      // showTopSnackBar(
+      //   Overlay.of(context),
+      //   CustomSnackBar.success(message: "You are connected to internet"),
+      // );
+    } else {
+      setState(() => isInternetAvailable = false);
+
+      try {} catch (e) {
+        IconSnackBar.show(
+          context,
+          snackBarType: SnackBarType.fail,
+          label: "Failed to load offline data",
+        );
+      }
+
+      IconSnackBar.show(
+        context,
+        snackBarType: SnackBarType.fail,
+        label: "No internet connection",
+      );
+    }
   }
 
   @override
@@ -65,9 +114,9 @@ class _AttendanceListState extends State<AttendanceList> {
                         ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: const [
+                          children: [
                             Row(
-                              children: [
+                              children: const [
                                 Icon(Icons.location_on, color: primaryColor),
                                 SizedBox(width: 4),
                                 Text(
@@ -80,10 +129,13 @@ class _AttendanceListState extends State<AttendanceList> {
                                 ),
                               ],
                             ),
-                            SizedBox(width: 6),
+                            const SizedBox(width: 6),
                             Text(
-                              "Wakiso, Bulindo",
-                              style: TextStyle(fontSize: 14),
+                              [
+                                if (district.isNotEmpty) district,
+                                if (villageName.isNotEmpty) villageName,
+                              ].join(', '),
+                              style: const TextStyle(fontSize: 14),
                             ),
                           ],
                         ),
@@ -103,8 +155,10 @@ class _AttendanceListState extends State<AttendanceList> {
                       itemBuilder: (context, index) {
                         final attendee = data?[index];
                         return AttendanceCard(
-                          id: attendee?.idNumber ?? 'N/A',
-                          name: attendee?.beneficiaryFullName ?? '', // Use the correct property for attendee's name
+                          id: attendee?.idNumber.toString() ?? 'N/A',
+                          name:
+                              attendee?.beneficiaryFullName ??
+                              '', // Use the correct property for attendee's name
                           clockIn: attendee?.checkInTime != null
                               ? formatTime(attendee!.checkInTime!)
                               : 'N/A',
@@ -121,7 +175,7 @@ class _AttendanceListState extends State<AttendanceList> {
           }
 
           if (state is AttendanceErrorState) {
-            return Center(child: Text("Error: ${state.error}"));
+            return Center(child: Text(state.error));
           }
 
           return const Center(child: Text("No data available."));
@@ -172,12 +226,28 @@ class AttendanceCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                "ID: $id",
-                style: const TextStyle(
-                  color: primaryColor,
-                  fontWeight: FontWeight.bold,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      const Text(
+                    "ID:",
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      color: primaryColor,
+                    ),
+                  ),
+                  SizedBox(width: 4),
+                  Text(
+                    id,
+                    style: const TextStyle(fontSize: 12, color: primaryColor),
+                  ),
+                    ],
+                  )
+                ],
               ),
               const SizedBox(height: 4),
               Text(

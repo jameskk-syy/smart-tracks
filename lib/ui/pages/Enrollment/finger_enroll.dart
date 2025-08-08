@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:nusuf/domain/bloc/fingerprint/bloc/user_bloc.dart';
 import 'package:nusuf/domain/bloc/fingerprint/user.dart';
-import 'package:nusuf/fingerprintService.dart';
 import 'package:nusuf/ui/pages/Enrollment/facial_enroll.dart';
 import 'dart:async';
 
@@ -51,62 +50,62 @@ class _EnrollBeneficiaryPageState extends State<EnrollBeneficiaryPage> {
     //  _checkAndStartEnrollment();
   }
 
-  Future<void> _checkAndStartEnrollment() async {
-    try {
-      bool isReady = await FingerprintService.initDevice();
+  // Future<void> _checkAndStartEnrollment() async {
+  //   try {
+  //     bool isReady = await FingerprintService.initDevice();
 
-      if (isReady) {
-        setState(() {
-          isDeviceOpened = true;
-        });
+  //     if (isReady) {
+  //       setState(() {
+  //         isDeviceOpened = true;
+  //       });
 
-        _startEnroll(); // Device is ready, begin enrollment
-      } else {
-        Fluttertoast.showToast(msg: "Fingerprint device not opened");
-      }
-    } on FingerprintException catch (e) {
-      Fluttertoast.showToast(msg: "Init failed: ${e.message}");
-    } catch (e) {
-      Fluttertoast.showToast(msg: "Unknown error: $e");
-    }
-  }
+  //       _startEnroll(); // Device is ready, begin enrollment
+  //     } else {
+  //       Fluttertoast.showToast(msg: "Fingerprint device not opened");
+  //     }
+  //   } on FingerprintException catch (e) {
+  //     Fluttertoast.showToast(msg: "Init failed: ${e.message}");
+  //   } catch (e) {
+  //     Fluttertoast.showToast(msg: "Unknown error: $e");
+  //   }
+  // }
 
-  void _startEnroll() async {
-    setState(() {
-      _isEnrolling = true;
-    });
+  // void _startEnroll() async {
+  //   setState(() {
+  //     _isEnrolling = true;
+  //   });
 
-    try {
-      _enrollSubscription = FingerprintService.streamEnroll().listen((
-        scanData,
-      ) {
-        setState(() {
-          _imageBytes = scanData.imageBytes;
-          _quality = scanData.quality;
-          _liveness = scanData.liveness;
-          progressValue = _quality / 100;
-        });
-      });
+  //   try {
+  //     _enrollSubscription = FingerprintService.streamEnroll().listen((
+  //       scanData,
+  //     ) {
+  //       setState(() {
+  //         _imageBytes = scanData.imageBytes;
+  //         _quality = scanData.quality;
+  //         _liveness = scanData.liveness;
+  //         progressValue = _quality / 100;
+  //       });
+  //     });
 
-      String? data = await FingerprintService.enroll(
-        widget.phone,
-        widget.id.toString(),
-      );
-      if (data != null) {
-        print("my data is $data");
-        final user = User(userId: "1003", firstName: "Elian", lastName: "Kimani", fingerDataBase64: data);
-        userBloc.add(CreateUserEvent(user));
-      }
+  //     String? data = await FingerprintService.enroll(
+  //       widget.phone,
+  //       widget.id.toString(),
+  //     );
+  //     if (data != null) {
+  //       print("my data is $data");
+  //       final user = User(userId: "1003", firstName: "Elian", lastName: "Kimani", fingerDataBase64: data);
+  //       userBloc.add(CreateUserEvent(user));
+  //     }
 
-      Fluttertoast.showToast(msg: 'Enrollment successful');
-    } catch (e) {
-      Fluttertoast.showToast(msg: 'Enrollment failed: $e');
-    } finally {
-      setState(() {
-        _isEnrolling = false;
-      });
-    }
-  }
+  //     Fluttertoast.showToast(msg: 'Enrollment successful');
+  //   } catch (e) {
+  //     Fluttertoast.showToast(msg: 'Enrollment failed: $e');
+  //   } finally {
+  //     setState(() {
+  //       _isEnrolling = false;
+  //     });
+  //   }
+  // }
 
   @override
   void dispose() {
