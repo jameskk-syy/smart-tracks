@@ -222,7 +222,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
   String getLoadStatus() {
     if (!_isModelLoaded) return "❌ Model not loaded";
     if (_fetchedImageBase64 == null) return "❌ Fetched image not loaded";
-    if (_capturedImage == null) return "❌ Captured image not loaded";
+    if (_capturedImage == null) return "";
     return "✅ Ready for verification";
   }
 

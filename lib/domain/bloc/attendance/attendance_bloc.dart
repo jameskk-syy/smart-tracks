@@ -26,6 +26,7 @@ class AttendanceBlocs extends Bloc<AttendanceEvents, AttendanceStates> {
     emit(AttendanceLoadingState());
     try {
       final  response =  await  AttendanceRepositorys.getAttedanceByProjectId(event.villageName);
+      print("response attendance  list: ${response.entity?.first.idNumber}");
       emit(AttendanceLoadedState(response: response));
     } catch (e) {
       emit(AttendanceErrorState(error: "failed to  fetch  attendance records"));

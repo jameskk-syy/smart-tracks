@@ -233,7 +233,7 @@ class AttendanceCard extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       const Text(
-                    "ID:",
+                    "Name:",
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
@@ -242,7 +242,7 @@ class AttendanceCard extends StatelessWidget {
                   ),
                   SizedBox(width: 4),
                   Text(
-                    id,
+                    "",
                     style: const TextStyle(fontSize: 12, color: primaryColor),
                   ),
                     ],

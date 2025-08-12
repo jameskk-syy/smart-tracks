@@ -465,7 +465,7 @@ Future<void> saveId(String id) async {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text(
-                          "Project Staff",
+                          "Beneficiaries List",
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         GestureDetector(
