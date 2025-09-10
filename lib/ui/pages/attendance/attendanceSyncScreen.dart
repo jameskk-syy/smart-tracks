@@ -40,13 +40,10 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
     });
 
     try {
-      await dbHelper.insertBeneficiaries(downloadedBeneficiaries.entity);
+      await dbHelper.insertBeneficiaries(downloadedBeneficiaries.beneficiaries);
       showTopSnackBar(
         Overlay.of(context),
         CustomSnackBar.success(message: "Beneficiaries saved locally!"),
-      );
-      print(
-        "Beneficiaries saved locally: ${downloadedBeneficiaries.entity[4].image}",
       );
     } catch (e) {
       showTopSnackBar(
@@ -67,11 +64,9 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
       community = loginResponse?.entity.community ?? "";
       district = loginResponse?.entity.district ?? "";
     });
-    if(loginResponse?.entity.roles.first.name == "COMMUNITY INITIATOR") {
-      print("Community Initiator");
+    if(loginResponse?.entity.roles.first.name.toLowerCase() == "community initiator") {
       _datasyncBloc.add(DataByCommunity(villageName: community));
     } else {
-      print("Not Community Initiator");
       _datasyncBloc.add(DatasyncIntialEvent(villageName: community));
     }
   }
@@ -167,7 +162,7 @@ class _AttendanceSyncScreenState extends State<AttendanceSyncScreen> {
           }
 
           if (state is DataLoadedState) {
-            beneficiaryCount = state.response.entity.length;
+            beneficiaryCount = state.response.beneficiaries.length;
             projectCount = state.responses.length;
             downloadedBeneficiaries = state.response;
             downloadedProjects = state.responses;

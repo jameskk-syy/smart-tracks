@@ -15,6 +15,7 @@ class CaptureImagePage extends StatefulWidget {
   final String householdCount;
   final String ageGroup;
   final String longitude;
+  final String ninNumber;
   final int id;
   final String latitude;
 
@@ -25,6 +26,7 @@ class CaptureImagePage extends StatefulWidget {
     required this.householdCount,
     required this.ageGroup,
     required this.longitude,
+    required this.ninNumber,
     required this.latitude,
     required this.id,
   });
@@ -237,7 +239,7 @@ class _CaptureImagePageState extends State<CaptureImagePage> {
                                             "${widget.latitude},${widget.longitude}",
                                         imageData: base64Image,
                                         phoneNumber: widget.phone,
-                                        ninNumber: "",
+                                        ninNumber: widget.ninNumber,
                                         bodyStatus: widget.bodyStatus,
                                         houseHoldCount: int.tryParse(
                                               widget.householdCount.trim(),

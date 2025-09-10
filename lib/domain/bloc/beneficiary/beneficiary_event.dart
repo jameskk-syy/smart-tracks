@@ -6,8 +6,11 @@ final  class BeneficiaryInitialEvent  extends BeneficiaryEvent{}
 final  class BeneficiaryCountEvent extends BeneficiaryEvent{}
 class LoadBeneficiaryData extends BeneficiaryEvent {
   final String villageName;
+  final  String  sort;
+  final  int  size;
+  final   int   page;
 
-  LoadBeneficiaryData({required this.villageName});
+  LoadBeneficiaryData({required this.villageName, required this.sort, required  this.size, required this.page});
 }
 class LoadSingleBeneficiary extends BeneficiaryEvent {
   final String id;

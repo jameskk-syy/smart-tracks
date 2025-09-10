@@ -33,6 +33,10 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
   String district = "";
   String user_role = "";
   bool isInternetAvailable = false;
+  String sort = "firstName";
+  int  page  =0;
+  int size  =  20;
+  int totalElement  = 0;
 
   @override
   void initState() {
@@ -50,7 +54,7 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
     });
     if (isConnected) {
       setState(() => isInternetAvailable = true);
-      _beneficiaryBloc.add(LoadBeneficiaryData(villageName: villageName));
+    _beneficiaryBloc.add(LoadBeneficiaryData(villageName: villageName, sort: sort, size:size, page:page));
     } else {
       setState(() => isInternetAvailable = false);
 
@@ -204,7 +208,7 @@ class _BeneficiariesListState extends State<BeneficiariesList> {
                         else if (state is BeneficiaryLoaded)
                           Builder(
                             builder: (context) {
-                              final allBeneficiaries = state.response.entity;
+                              final allBeneficiaries = state.response.beneficiaries;
                               final filtered = allBeneficiaries.where((b) {
                                 final fullName = "${b.firstName} ${b.lastName}".toLowerCase();
                                 final id = b.idNumber?.toLowerCase() ?? '';

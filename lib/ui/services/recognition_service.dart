@@ -31,7 +31,6 @@ static Future<List<double>> extractEmbedding({
 
   final reshapedInput = input.reshape([1, 112, 112, 3]);
 
-  // ✅ Update output shape to match model's output size
   final output = List.filled(192, 0.0).reshape([1, 192]);
 
   interpreter.run(reshapedInput, output);

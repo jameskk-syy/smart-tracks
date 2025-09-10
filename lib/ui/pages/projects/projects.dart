@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
+import 'package:intl/intl.dart';
 import 'package:nusuf/Core/Helper/db_helper.dart';
 import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
 import 'package:nusuf/data/beneficiaries/beneficiary.dart';
@@ -220,13 +221,13 @@ class _ProjectPageState extends State<ProjectPage> {
                   const SizedBox(height: 16),
                   _StatCard(
                     title: "Total Funds",
-                    count: beneficiaryCount,
+                   count: NumberFormat('#,##0.00').format(beneficiaryCount),
                     color: primaryColor,
                     title2: "Allocated",
                   ),
                   _StatCard(
                     title: "Total Open",
-                    count: projectCount,
+                    count: projectCount.toString(),
                     color: yellowColor,
                     title2: "Projects",
                   ),
@@ -299,7 +300,7 @@ class _ProjectPageState extends State<ProjectPage> {
 class _StatCard extends StatelessWidget {
   final String title;
   final String title2;
-  final int count;
+  final String count;
   final Color color;
 
   const _StatCard({

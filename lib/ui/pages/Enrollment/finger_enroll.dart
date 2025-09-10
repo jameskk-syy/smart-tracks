@@ -15,6 +15,7 @@ class EnrollBeneficiaryPage extends StatefulWidget {
   final String longitude;
   final int id;
   final String fullName;
+  final  String ninNumber;
   final String latitude;
 
   const EnrollBeneficiaryPage({
@@ -25,6 +26,7 @@ class EnrollBeneficiaryPage extends StatefulWidget {
     required this.householdCount,
     required this.ageGroup,
     required this.longitude,
+    required this.ninNumber,
     required this.latitude,
     required this.id,
   });
@@ -264,6 +266,7 @@ class _EnrollBeneficiaryPageState extends State<EnrollBeneficiaryPage> {
                                                 householdCount:
                                                     widget.householdCount,
                                                 ageGroup: widget.ageGroup,
+                                                ninNumber: widget.ninNumber,
                                                 longitude: widget.longitude,
                                                 latitude: widget.latitude,
                                               ),

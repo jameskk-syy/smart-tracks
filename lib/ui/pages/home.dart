@@ -34,8 +34,12 @@ class _HomePageState extends State<HomePage> {
   String villageName = "";
   String district = "";
   String user_name = "";
-  String  user_role = "";
+  String user_role = "";
   String _searchQuery = "";
+  String sort = "firstName";
+  int page = 0;
+  int size = 20;
+  int totalPages = 0;
   bool isInternetAvailable = false;
 
   @override
@@ -44,21 +48,66 @@ class _HomePageState extends State<HomePage> {
     checkConnectionAndFetch();
   }
 
+  void getBeneficiaryData() {
+    if (page + 1 < totalPages) {
+      setState(() {
+        page += 1;
+      });
+      _beneficiaryBloc.add(
+        LoadBeneficiaryData(
+          villageName: villageName,
+          sort: sort,
+          size: size,
+          page: page,
+        ),
+      );
+    } else {
+      IconSnackBar.show(
+        context,
+        snackBarType: SnackBarType.alert,
+        label: "You are on the last page",
+      );
+    }
+  }
+
+  void getPreviousBeneficiaryData() {
+  if (page > 0) {
+    setState(() {
+      page -= 1;
+    });
+    _beneficiaryBloc.add(
+      LoadBeneficiaryData(
+        villageName: villageName,
+        sort: sort,
+        size: size,
+        page: page,
+      ),
+    );
+  }
+}
+
   void checkConnectionAndFetch() async {
     bool isConnected = await checkInternetConnection();
-  final loginResponse = await LoginStorageService.getLoginResponse();
+    final loginResponse = await LoginStorageService.getLoginResponse();
     setState(() {
       villageName = loginResponse?.entity.community ?? "";
       district = loginResponse?.entity.district ?? "";
       user_role = loginResponse?.entity.roles.first.name ?? "";
       user_name = [
-      loginResponse?.entity.firstName ?? "",
-      loginResponse?.entity.lastName ?? ""
+        loginResponse?.entity.firstName ?? "",
+        loginResponse?.entity.lastName ?? "",
       ].where((s) => s.isNotEmpty).join(" ");
     });
     if (isConnected) {
       setState(() => isInternetAvailable = true);
-      _beneficiaryBloc.add(LoadBeneficiaryData(villageName: villageName));
+      _beneficiaryBloc.add(
+        LoadBeneficiaryData(
+          villageName: villageName,
+          sort: sort,
+          size: size,
+          page: page,
+        ),
+      );
 
       // showTopSnackBar(
       //   Overlay.of(context),
@@ -114,14 +163,8 @@ class _HomePageState extends State<HomePage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        user_name,
-                        style: const TextStyle(fontSize: 16),
-                      ),
-                      Text(
-                        user_role,
-                        style: const TextStyle(fontSize: 16),
-                      ),
+                      Text(user_name, style: const TextStyle(fontSize: 16)),
+                      Text(user_role, style: const TextStyle(fontSize: 16)),
                     ],
                   ),
                   const Divider(color: Colors.grey, thickness: 1, height: 12),
@@ -192,7 +235,6 @@ class _HomePageState extends State<HomePage> {
                           icon2: Icons.chevron_right_rounded,
                         ),
                       ],
-                     
                     ],
                   ),
                   const SizedBox(height: 20),
@@ -265,7 +307,8 @@ class _HomePageState extends State<HomePage> {
                         else if (state is BeneficiaryLoaded)
                           Builder(
                             builder: (context) {
-                              final allBeneficiaries = state.response.entity;
+                              final allBeneficiaries =
+                                  state.response.beneficiaries;
                               final filtered = allBeneficiaries.where((b) {
                                 final fullName = "${b.firstName} ${b.lastName}"
                                     .toLowerCase();
@@ -275,11 +318,16 @@ class _HomePageState extends State<HomePage> {
                               }).toList();
 
                               if (filtered.isEmpty) {
-                                if(user_role == "Project Leader"){
-                                return const Text("please navigate to  projects.");
+                                if (user_role.toLowerCase() ==
+                                    "project leader") {
+                                  return const Text(
+                                    "please navigate to  projects.",
+                                  );
                                 }
                                 return const Text("No beneficiaries found.");
                               }
+
+                              totalPages = state.response.page.totalPages;
 
                               return ListView.builder(
                                 itemCount: filtered.length,
@@ -290,7 +338,7 @@ class _HomePageState extends State<HomePage> {
                                   return _BeneficiaryCard(
                                     name: "${b.firstName} ${b.lastName}",
                                     location: "${b.county}, ${b.district}",
-                                    id: b.idNumber ?? 'N/A',
+                                    id: b.idNumber ?? "N/A",
                                   );
                                 },
                               );
@@ -304,6 +352,20 @@ class _HomePageState extends State<HomePage> {
             ),
           );
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          if (page + 1 == totalPages) {
+            getPreviousBeneficiaryData();
+          } else {
+            getBeneficiaryData();
+          }
+        },
+        backgroundColor: const Color(0xFFB40001),
+        child: Icon(
+          page + 1 == totalPages ? Icons.arrow_back : Icons.arrow_forward,
+          color: Colors.white,
+        ),
       ),
     );
   }

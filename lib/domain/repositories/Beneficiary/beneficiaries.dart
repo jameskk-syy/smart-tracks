@@ -12,11 +12,11 @@ import 'package:nusuf/domain/responses/projects/project_response.dart';
 
 class BeneficiaryRepository {
   static Future<BeneficiaryResponse> getBeneficiaryByVillage(
-    String village,
+    String village, int page, int size, String sort,
   ) async {
     try {
       final url = Uri.parse(
-        "${ApiConstants.baseUrl}/beneficiary/get-beneficiary-by-parishName/$village",
+        "${ApiConstants.baseUrl}/beneficiary/get-beneficiary-by-parishName-page-able/$village?page=$page&size=$size&sort=${sort}",
       );
       final headers = await AuthInterceptor.getAuthHeaders();
 
@@ -72,14 +72,11 @@ class BeneficiaryRepository {
         final decoded = jsonDecode(response.body);
         final beneficiaryResponse = BeneficiaryResponse.fromJson(decoded);
 
-        print("data james: ${beneficiaryResponse.entity[4].image}");
-
         return beneficiaryResponse;
       } else {
         throw Exception('Failed to find beneficiary: ${response.statusCode}');
       }
     } catch (error) {
-      print("error: $error");
       throw Exception('Failed to find beneficiary: $error');
     }
   }
@@ -94,7 +91,6 @@ class BeneficiaryRepository {
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-        print("data count: $decoded");
         return VillageCount.fromJson(decoded);
       } else {
         throw Exception(
@@ -102,13 +98,11 @@ class BeneficiaryRepository {
         );
       }
     } catch (error) {
-      print("error: $error");
       throw Exception('Failed to find beneficiary count: $error');
     }
   }
 
   static Future<BeneficiarySingleResponse> getBeneficiaryById(String id) async {
-    print("id ${id}");
     try {
       final url = Uri.parse(
         "${ApiConstants.baseUrl}/beneficiary/get-beneficiary/${id}",
@@ -118,13 +112,11 @@ class BeneficiaryRepository {
 
       if (response.statusCode == 200) {
         final decoded = jsonDecode(response.body);
-        print("Single beneficiary data: $decoded");
         return BeneficiarySingleResponse.fromJson(decoded);
       } else {
         throw Exception('Failed to fetch beneficiary: ${response.statusCode}');
       }
     } catch (error) {
-      print("error: $error");
       throw Exception('Failed to fetch beneficiary: $error');
     }
   }
@@ -146,7 +138,6 @@ class BeneficiaryRepository {
         throw Exception('Failed to fetch beneficiary: ${response.statusCode}');
       }
     } catch (error) {
-      print("error: $error");
       throw Exception('Failed to fetch beneficiary: $error');
     }
   }
@@ -239,7 +230,6 @@ class BeneficiaryRepository {
         throw Exception("Failed to submit data: ${response.body}");
       }
     } catch (e) {
-      print("Submit error: $e");
       rethrow;
     }
   }

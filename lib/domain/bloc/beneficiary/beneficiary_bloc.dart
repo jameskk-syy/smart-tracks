@@ -30,17 +30,18 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
     on<BeneficiaryCreateEvent>(_beneficiaryCreateEvent);
     on<BeneficiaryVillages>(_beneficiaryVillages);
     on<LoadBeneficiariesFromDb>((event, emit) {
-      emit(
-        BeneficiaryLoaded(
-          response: BeneficiaryResponse(
-            message: 'Loaded from local database',
-            entity: event.beneficiaries,
-            statusCode: 200,
-          ),
-          count: event.beneficiaries.length,
-          projectCount: 0,
-        ),
-      );
+      // emit(
+      //   BeneficiaryLoaded(
+      //     response: BeneficiaryResponse(
+      //       message: 'Loaded from local database',
+      //       beneficiaries: event.beneficiaries,
+      //       statusCode: 200, 
+      //       page: null,
+      //     ),
+      //     count: event.beneficiaries.length,
+      //     projectCount: 0,
+      //   ),
+      // );
     });
 
     on<LoadBeneficiaryOffline>((event, emit) async {
@@ -95,7 +96,7 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
     emit(BeneficiaryLoading());
     try {
       final response = await BeneficiaryRepository.getBeneficiaryByVillage(
-        event.villageName,
+        event.villageName,event.page,event.size,event.sort
       );
       final count = await BeneficiaryRepository.getBeneficiaryCount(
         event.villageName,
@@ -104,13 +105,12 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
         event.villageName,
       );
 
-      print("Project Count: ${projectcount.statusCode} ${projectcount.entity}");
 
       // emit(BeneficiaryLoaded(response: response, count: response.entity.length > 0 ? count.entity : 0));
       emit(
         BeneficiaryLoaded(
           response: response,
-          count: response.entity.length,
+          count: response.page.totalElements,
           projectCount: projectcount.entity,
         ),
       );

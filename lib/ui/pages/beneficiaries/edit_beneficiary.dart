@@ -24,7 +24,7 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
   final TextEditingController longitudeController = TextEditingController();
   final TextEditingController latitudeController = TextEditingController();
 
-  final List<String> bodyStatusOptions = ['Abled', 'Disabled'];
+  final List<String> bodyStatusOptions = ['Able', 'Disabled'];
   String? selectedBodyStatus;
 
   @override
@@ -35,7 +35,7 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
 
   void checkPermission() async {
     final loginResponse = await LoginStorageService.getLoginResponse();
-    if (loginResponse?.entity.roles.first.name != "Community Initiator") {
+    if (loginResponse?.entity.roles.first.name.toLowerCase() != "community initiator") {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (context2) => DashboardPage()),
@@ -48,7 +48,7 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
         if (bodyStatusOptions.contains(widget.data.bodyStatus)) {
           selectedBodyStatus = widget.data.bodyStatus;
         } else {
-          selectedBodyStatus = null; // Or default to "Abled" if needed
+          selectedBodyStatus = null;
         }
 
         phoneController.text = widget.data.phoneNumber ?? '';
@@ -222,7 +222,6 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                       key: _formKey,
                       child: Column(
                         children: [
-                          // Body Status as Dropdown
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12),
                             child: DropdownButtonFormField<String>(
@@ -292,6 +291,7 @@ class _EditBeneficiaryPageState extends State<EditBeneficiaryPage> {
                                 bodyStatus: bodyStatusController.text,
                                 phone: phoneController.text,
                                 householdCount: householdCountController.text,
+                                ninNumber:widget.data.ninNumber.toString(),
                                 fullName:
                                     "${widget.data.firstName} ${widget.data.lastName}",
                                 ageGroup: ageGroupController.text,
