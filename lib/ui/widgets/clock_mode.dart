@@ -7,7 +7,8 @@ import 'package:nusuf/ui/pages/attendance/id_identification.dart';
 class ClockInOutOptions extends StatelessWidget {
   final  int  projectId;
   final String? idNumber;
-  const ClockInOutOptions({super.key, required this.projectId,this.idNumber,});
+  final  String? id;
+  const ClockInOutOptions({super.key, required this.projectId,this.idNumber,required this.id});
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +48,8 @@ class ClockInOutOptions extends StatelessWidget {
                 icon: Icons.face,
                 label: 'Beneficiary\nFacial ID\nScan',
                 onTap: () {
-                 Navigator.push(context, MaterialPageRoute(builder: (context) => FacialAttendance(idNumber: idNumber ?? '',projectId:projectId)));
+                 Navigator.push(context, MaterialPageRoute(builder: (context) => FacialAttendance(idNumber: idNumber ?? '',projectId:projectId, id: id ?? '',)));
+                  // Add navigation or logic here
                 },
               ),
               _ModeOption(

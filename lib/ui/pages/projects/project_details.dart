@@ -282,7 +282,7 @@ Future<void> saveId(String id) async {
     );
   }
 
-  void _showBottomSheet(BuildContext context, {String? idNumber}) {
+  void _showBottomSheet(BuildContext context, {String? idNumber, String? id}) {
     showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
@@ -290,7 +290,7 @@ Future<void> saveId(String id) async {
       ),
       isScrollControlled: true,
       builder: (context) =>
-          ClockInOutOptions(projectId: widget.id, idNumber: idNumber),
+          ClockInOutOptions(projectId: widget.id, idNumber: idNumber, id: id),
     );
   }
 
@@ -523,6 +523,7 @@ Future<void> saveId(String id) async {
                                 onTap: () => _showBottomSheet(
                                   context,
                                   idNumber: beneficiary.idNumber,
+                                  id: beneficiary.id.toString(),
                                 ),
                               );
                             },

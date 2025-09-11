@@ -4,6 +4,7 @@ import 'package:nusuf/domain/apis/api.dart';
 import 'package:nusuf/domain/auth_interceptor/auth_interceptor.dart';
 import 'package:nusuf/domain/repositories/Beneficiary/beneficiry_create.dart';
 import 'package:nusuf/domain/responses/Otpresponse/village_response.dart';
+import 'package:nusuf/domain/responses/alternativebeneficiaries.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/beneficiary_all.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/single_benifical.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/villagecountrespo.dart';
@@ -156,11 +157,18 @@ class BeneficiaryRepository {
     required String geoLocation,
     required String ninNumber,
     required int houseHoldCount,
-    required String householdAgeGroup,
+    required String householdAgeGroup, 
+    required bool isPrimary, 
+    required String county,
+    required String subCounty, 
+    required String district, 
+    required String region, 
+    required String parish, 
+    required String householdId,
   }) async {
     try {
       final url = Uri.parse(
-        "${ApiConstants.baseUrl}/beneficiary/create-poi-uploads",
+        "${ApiConstants.baseUrl}/beneficiary/create1",
       );
       final headers = await AuthInterceptor.getAuthHeaders();
       final body = jsonEncode({
@@ -178,6 +186,13 @@ class BeneficiaryRepository {
         "ninNumber": ninNumber,
         "houseHoldCount": houseHoldCount,
         "householdAgeGroup": householdAgeGroup,
+        "isPrimary": isPrimary,
+        "county": county,
+        "subCounty": subCounty,
+        "district": district,
+        "region": region,
+        "parish": parish,
+        "householdId": householdId,
       });
 
       final response = await http.post(url, headers: headers, body: body);
@@ -231,6 +246,26 @@ class BeneficiaryRepository {
       }
     } catch (e) {
       rethrow;
+    }
+  }
+   static Future<AlternateBeneficiaryResponse> getAlternateBeneficiaries(
+    String userid
+  ) async {
+    try {
+      final url = Uri.parse(
+        "${ApiConstants.baseUrl}/beneficiary/get-alternate-beneficiaries-by-id/$userid",
+      );
+      final headers = await AuthInterceptor.getAuthHeaders();
+      final response = await http.get(url, headers: headers);
+ print("altResponse ${response.statusCode}");
+      if (response.statusCode == 200) {
+        final decoded = jsonDecode(response.body);
+        return AlternateBeneficiaryResponse.fromJson(decoded);
+      } else {
+        throw Exception('Failed to fetch alternative beneficiary: ${response.statusCode}');
+      }
+    } catch (error) {
+      throw Exception('Failed to fetch  alternative  beneficiary: $error');
     }
   }
 }

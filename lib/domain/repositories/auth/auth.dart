@@ -14,16 +14,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 class AuthRepositorys {
   static final _storage = FlutterSecureStorage();
 
-  static Future<LoginResponse> login(String username, String password) async {
+  static Future<LoginResponse> login(String identifier, String password) async {
     final url = Uri.parse("${ApiConstants.baseUrl}/authentication/login");
-    print("Logging in with username: $username & password: $password");
     try {
       final response = await http.post(
         url,
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'email': username, 'password': password}),
+        body: jsonEncode({'identifier': identifier, 'password': password}),
       );
-      print("Response status code: ${response.body}");
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final loginResponse = LoginResponse.fromJson(data);
@@ -98,7 +96,7 @@ class AuthRepositorys {
         headers: headers,
         body: jsonEncode({
           'previousPassword': previousPassword,
-          'email': email,
+          'identifier': email,
           'password': password,
         }),
       );

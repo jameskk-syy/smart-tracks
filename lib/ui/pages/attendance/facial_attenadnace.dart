@@ -8,24 +8,27 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:nusuf/Core/internet%20connectivity/checkInternetConnection.dart';
+import 'package:nusuf/domain/responses/alternativebeneficiaries.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
-
 import 'package:nusuf/domain/bloc/beneficiary/beneficiary_bloc.dart';
-import 'package:nusuf/ui/pages/dashboard.dart';
 import 'package:nusuf/ui/services/recognition_service.dart';
 import 'package:top_snackbar_flutter/custom_snack_bar.dart';
 import 'package:top_snackbar_flutter/top_snack_bar.dart';
+import 'package:http/http.dart' as http;
+import 'package:nusuf/data/beneficiaries/beneficiary.dart';
 
 class FacialAttendance extends StatefulWidget {
   final String idNumber;
   final int projectId;
+  final  String? id;
 
   const FacialAttendance({
     Key? key,
     required this.idNumber,
     required this.projectId,
+    required this.id,
   }) : super(key: key);
 
   @override
@@ -37,9 +40,18 @@ class _FacialAttendanceState extends State<FacialAttendance> {
   File? _capturedImage;
   String? _fetchedImageBase64;
   bool _isVerifying = false;
-  bool faceNotSame=  false;
+  bool  _isPrimary = true;
+  String alternativeId = "";
   bool _isModelLoaded = false;
   Interpreter? _interpreter;
+
+  // Alternate Beneficiaries
+  bool _useAlternative = false;
+  bool _isLoadingAlternates = false;
+  List<Beneficiary> _alternateBeneficiaries = [];
+
+  String get alternateUrl =>
+      "http://197.155.71.138:9571/api/v1/beneficiary/get-alternate-beneficiaries-by-id/${widget.id}";
 
   @override
   void initState() {
@@ -136,8 +148,9 @@ class _FacialAttendanceState extends State<FacialAttendance> {
       final capturedImage = img.decodeImage(capturedBytes);
       final fetchedImage = img.decodeImage(fetchedBytes);
 
-      if (capturedImage == null || fetchedImage == null)
+      if (capturedImage == null || fetchedImage == null) {
         throw Exception("Image decoding failed");
+      }
 
       final resizedCaptured = img.copyResize(
         capturedImage,
@@ -172,32 +185,26 @@ class _FacialAttendanceState extends State<FacialAttendance> {
         fetchedEmbedding,
       );
 
-      print("my  similarity is $similarity");
-
       if (similarity >= 0.65) {
+        String  idMember =  "";
+        if(_isPrimary){
+          setState(() {
+            idMember = widget.idNumber;
+          });
+           }
+          else{
+            setState(() {
+              idMember = alternativeId;
+            });
+          }
+          print("✅ Images match with similarity: $idMember");
         _beneficiaryBloc.add(
           MarkAttendanceEvent(
             projectId: widget.projectId,
-            idNumber: widget.idNumber,
+            idNumber: idMember,
           ),
         );
-        // showTopSnackBar(
-        //   Overlay.of(context),
-        //   CustomSnackBar.success(message: "✅ Face verified successfully"),
-        // );
-        // IconSnackBar.show(
-        //   context,
-        //   snackBarType: SnackBarType.success,
-        //   label: "✅ Face verified successfully",
-        // );
       } else {
-        // showTopSnackBar(
-        //   Overlay.of(context),
-        //   CustomSnackBar.error(
-        //     message:
-        //         "❌ Face verification failed (Similarity: ${similarity.toStringAsFixed(3)})",
-        //   ),
-        // );
         IconSnackBar.show(
           context,
           snackBarType: SnackBarType.fail,
@@ -205,10 +212,6 @@ class _FacialAttendanceState extends State<FacialAttendance> {
         );
       }
     } catch (e) {
-      // showTopSnackBar(
-      //   Overlay.of(context),
-      //   CustomSnackBar.error(message: "Verification failed"),
-      // );
       IconSnackBar.show(
         context,
         snackBarType: SnackBarType.fail,
@@ -217,6 +220,91 @@ class _FacialAttendanceState extends State<FacialAttendance> {
     }
 
     setState(() => _isVerifying = false);
+  }
+
+  Future<void> _fetchAlternateBeneficiaries() async {
+    try {
+      setState(() {
+        _isLoadingAlternates = true;
+      });
+
+      final response = await http.get(Uri.parse(alternateUrl));
+      if (response.statusCode == 200) {
+        final Map<String, dynamic> data = json.decode(response.body);
+        final result = AlternateBeneficiaryResponse.fromJson(data);
+
+        setState(() {
+          _alternateBeneficiaries = result.entity
+              .map((e) => Beneficiary.fromJson(e as Map<String, dynamic>))
+              .toList();
+        });
+      } else {
+        throw Exception('Failed to load alternate beneficiaries');
+      }
+    } catch (e) {
+      debugPrint("Error fetching alternates: $e");
+    } finally {
+      setState(() {
+        _isLoadingAlternates = false;
+      });
+    }
+  }
+
+  void _showBeneficiariesBottomSheet() async {
+    await _fetchAlternateBeneficiaries();
+
+    if (!mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        return SizedBox(
+          height: MediaQuery.of(context).size.height * 0.75,
+          child: _isLoadingAlternates
+              ? const Center(child: CircularProgressIndicator())
+              : _alternateBeneficiaries.isEmpty
+              ? const Center(child: Text("No alternative beneficiaries found"))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: _alternateBeneficiaries.length,
+                  itemBuilder: (context, index) {
+                    final beneficiary = _alternateBeneficiaries[index];
+                    return Card(
+                      elevation: 3,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: ListTile(
+                        leading: const CircleAvatar(child: Icon(Icons.person)),
+                        title: Text(
+                          "${beneficiary.firstName} ${beneficiary.lastName}",
+                        ),
+                        subtitle: Text(
+                          "ID: ${beneficiary.idNumber}\nPhone: ${beneficiary.phoneNumber}",
+                        ),
+                        onTap: () {
+                          setState(() {
+                            _isPrimary = false;
+                            alternativeId = beneficiary.idNumber ?? "";
+                          });
+                          Navigator.pop(context);
+                          _beneficiaryBloc.add(
+                            ClassGetBeneficiaryEvent(
+                              idNumber: beneficiary.idNumber ?? '',
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+        );
+      },
+    );
   }
 
   String getLoadStatus() {
@@ -245,10 +333,12 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                 setState(() => _fetchedImageBase64 = cleaned);
               } catch (e) {
                 debugPrint("❌ Invalid base64 image: $e");
+                setState(() => _fetchedImageBase64 = null);
               }
+            } else {
+              setState(() => _fetchedImageBase64 = null);
             }
           } else if (state is BeneficiaryError) {
-
             showTopSnackBar(
               Overlay.of(context),
               CustomSnackBar.error(message: state.message),
@@ -258,7 +348,6 @@ class _FacialAttendanceState extends State<FacialAttendance> {
               Overlay.of(context),
               CustomSnackBar.success(message: "Attendance marked successfully"),
             );
-            // Navigator.pop(context);
           }
         },
         builder: (context, state) {
@@ -266,19 +355,20 @@ class _FacialAttendanceState extends State<FacialAttendance> {
             children: [
               SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 24,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                        IconButton(
+                      IconButton(
                         icon: const Icon(
                           Icons.arrow_back_ios_new_outlined,
                           color: Colors.white,
                         ),
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                        ),
+                        onPressed: () => Navigator.pop(context),
+                      ),
                       const Text(
                         "Beneficiaries",
                         style: TextStyle(
@@ -287,7 +377,10 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                           color: Colors.white,
                         ),
                       ),
-                      const Icon(Icons.account_circle_outlined, color: Colors.white),
+                      const Icon(
+                        Icons.account_circle_outlined,
+                        color: Colors.white,
+                      ),
                     ],
                   ),
                 ),
@@ -305,6 +398,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        // Capture Image Section
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -325,6 +419,69 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                             ),
                           ],
                         ),
+                        const SizedBox(height: 12),
+
+                        // ✅ Checkbox logic updated
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Checkbox(
+                              value: _useAlternative,
+                              onChanged: (value) {
+                                setState(() {
+                                  _useAlternative = value ?? false;
+                                });
+                                if (value == true) {
+                                   setState(() {
+                                     _isPrimary = false;
+                                   });
+                                  _showBeneficiariesBottomSheet();
+                                } else {
+                                  setState(() {
+                                    _isPrimary = true;
+                                  });
+                                  _beneficiaryBloc.add(
+                                    ClassGetBeneficiaryEvent(
+                                      idNumber: widget.idNumber,
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                            const Text(
+                              "Use alternative beneficiary",
+                              style: TextStyle(fontSize: 16),
+                            ),
+                          ],
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        // Show fetched image preview
+                        _fetchedImageBase64 != null
+                            ? CircleAvatar(
+                                radius: 40,
+                                backgroundImage: MemoryImage(
+                                  base64Decode(_fetchedImageBase64!),
+                                ),
+                              )
+                            : const Column(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 40,
+                                    child: Icon(Icons.person, size: 40),
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    "No fetched image available",
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                ],
+                              ),
+
                         const SizedBox(height: 32),
                         const Text(
                           "Facial Recognition Scan",

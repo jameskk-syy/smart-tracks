@@ -42,6 +42,12 @@ class SingleBeneficiaryLoaded extends BeneficiaryActionState {
 
   SingleBeneficiaryLoaded(this.response);
 }
+class SingleBeneficiaryLoadeds extends BeneficiaryActionState {
+  final BeneficiarySingleResponse response;
+  final  AlternateBeneficiaryResponse response2;
+
+  SingleBeneficiaryLoadeds(this.response, this.response2);
+}
 class BeneficiarySubmissionSuccess extends BeneficiaryActionState {}
 
 class BeneficiarySubmissionFailure extends BeneficiaryActionState {

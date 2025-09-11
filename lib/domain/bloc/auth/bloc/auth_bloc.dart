@@ -26,7 +26,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     try {
       final response = await AuthRepositorys.login(
-        event.username,
+        event.identifier,
         event.password,
       );
       if (response.statusCode == 200) {

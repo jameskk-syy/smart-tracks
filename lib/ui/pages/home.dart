@@ -339,6 +339,7 @@ class _HomePageState extends State<HomePage> {
                                     name: "${b.firstName} ${b.lastName}",
                                     location: "${b.county}, ${b.district}",
                                     id: b.idNumber ?? "N/A",
+                                    userid: b.id.toString() ?? "N/A",
                                   );
                                 },
                               );
@@ -431,9 +432,11 @@ class _BeneficiaryCard extends StatelessWidget {
   final String name;
   final String location;
   final String id;
+  final  String userid;
   const _BeneficiaryCard({
     super.key,
     required this.name,
+    required this.userid,
     required this.location,
     required this.id,
   });
@@ -446,7 +449,7 @@ class _BeneficiaryCard extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => BeneficiaryDetailPage(id)),
+          MaterialPageRoute(builder: (context) => BeneficiaryDetailPage(id,userid)),
         );
       },
       child: Card(

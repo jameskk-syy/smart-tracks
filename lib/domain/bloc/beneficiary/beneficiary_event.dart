@@ -14,7 +14,8 @@ class LoadBeneficiaryData extends BeneficiaryEvent {
 }
 class LoadSingleBeneficiary extends BeneficiaryEvent {
   final String id;
-  LoadSingleBeneficiary(this.id);
+  final  String userid;
+  LoadSingleBeneficiary(this.id, this.userid);
 }
 
 class BeneficiaryVillages extends BeneficiaryEvent {
@@ -91,6 +92,13 @@ final String idNumber;
   final String bodyStatus;
   final String image;
   final int villageId;
+  final bool isPrimary;
+  final String county;
+  final String subCounty;
+  final String district;
+  final String region;
+  final String parish;  
+  final String householdId;
   final String phoneNumber;
   final String geoLocation;
   final String ninNumber;
@@ -104,7 +112,14 @@ final String idNumber;
     required this.lastName,
     required this.gender,
     required this.age,
+    required this.householdId,
     required this.bodyStatus,
+    required this.isPrimary, 
+    required this.county, 
+    required this.subCounty, 
+    required this.district, 
+    required this.region, 
+    required this.parish,
     required this.image,
     required this.villageId,
     required this.phoneNumber,

@@ -87,7 +87,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                 ),
                 _buildDivider(),
                 _buildDrawerItem(
-                  Icons.access_time,
+                  Icons.add,
                   'New Beneficiary',
                   onTap: () {
                     if (widget.onPageTap != null) {

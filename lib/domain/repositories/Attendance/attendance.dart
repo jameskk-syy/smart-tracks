@@ -63,7 +63,7 @@ class AttendanceRepositorys {
   required String idNumber,
 }) async {
   final url = Uri.parse(
-    "${ApiConstants.baseUrl}/attendance/mark-attendance/$idNumber",
+    "${ApiConstants.baseUrl}/attendance/mark-attendance2/$idNumber",
   );
   final headers =  await AuthInterceptor.getAuthHeaders();
   print("Resetting password for headers  for  login: $headers");

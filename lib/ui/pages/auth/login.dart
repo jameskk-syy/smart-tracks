@@ -40,7 +40,7 @@ class _LoginPageState extends State<LoginPage> {
 
       _authBloc.add(
         AuthLoginEvent(
-          username: _usernameController.text.trim(),
+          identifier: _usernameController.text.trim(),
           password: _passwordController.text.trim(),
         ),
       );

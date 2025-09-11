@@ -11,6 +11,7 @@ import 'package:nusuf/domain/repositories/Attendance/attendance.dart';
 import 'package:nusuf/domain/repositories/Beneficiary/beneficiaries.dart';
 import 'package:nusuf/domain/repositories/verification/verification.dart';
 import 'package:nusuf/domain/responses/Otpresponse/village_response.dart';
+import 'package:nusuf/domain/responses/alternativebeneficiaries.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/beneficiary_all.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/single_benifical.dart';
 import 'package:nusuf/domain/responses/beneficiaryResponse/villagecountrespo.dart';
@@ -104,9 +105,6 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
       final projectcount = await BeneficiaryRepository.getProjectCount(
         event.villageName,
       );
-
-
-      // emit(BeneficiaryLoaded(response: response, count: response.entity.length > 0 ? count.entity : 0));
       emit(
         BeneficiaryLoaded(
           response: response,
@@ -125,9 +123,13 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
   ) async {
     emit(BeneficiaryLoading());
     try {
+      print("userid ${event.userid} ${event.id}");
       BeneficiarySingleResponse response =
           await BeneficiaryRepository.getBeneficiaryById(event.id);
-      emit(SingleBeneficiaryLoaded(response));
+      AlternateBeneficiaryResponse altResponse =
+          await BeneficiaryRepository.getAlternateBeneficiaries(event.userid);
+      print("altResponse ${altResponse.entity.length}");
+      emit(SingleBeneficiaryLoadeds(response,altResponse));
     } catch (e) {
       emit(BeneficiaryError("Failed to load single beneficiary"));
     }
@@ -138,6 +140,7 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
     Emitter<BeneficiaryState> emit,
   ) async {
     emit(BeneficiaryLoading());
+    print("Submitting data for ID: ${event.ninNumber}  ${event.id}");
     try {
       await BeneficiaryRepository.submitBeneficiaryData(
         bioData: event.bioData,
@@ -175,9 +178,6 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
     Emitter<BeneficiaryState> emit,
   ) async {
     emit(BeneficiaryLoading());
-
-    print(event.capturedImageBase64);
-    print(event.referenceImageBase64);
     try {
       final response = await VerificationFacial.verifyFace(
         event.capturedImageBase64,
@@ -204,7 +204,6 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
         idNumber: event.idNumber,
       );
       emit(VerifyFacialImageSuccessState());
-      print('${response.statusCode} ${response.message.toString()}');
     } catch (e) {
       debugPrint('Attendance error: $e');
       final cleanMessage = e.toString().replaceAll(RegExp(r'Exception:\s*'), '').replaceAll('Error marking attendance: ', '');
@@ -216,7 +215,6 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
     BeneficiaryVillages event,
     Emitter<BeneficiaryState> emit,
   ) async {
-    print("Fetching beneficiary villages for community: ${event.community}");
     emit(BeneficiaryLoading());
     try {
       final response = await BeneficiaryRepository.getBeneficiaryVillages(
@@ -246,6 +244,13 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
         villageId: event.villageId,
         phoneNumber: event.phoneNumber,
         geoLocation: event.geoLocation,
+        isPrimary: event.isPrimary,
+        county: event.county,
+        subCounty: event.subCounty,
+        district: event.district,
+        householdId: event.householdId,
+        region: event.region,
+        parish: event.parish,
         ninNumber: event.ninNumber,
         houseHoldCount: event.houseHoldCount,
         householdAgeGroup: event.householdAgeGroup,
@@ -255,7 +260,6 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
     } catch (e) {
       final cleanMessage = e.toString().replaceAll(RegExp(r'Exception:\s*'), '').replaceAll('Error marking attendance: ', '');
       emit(BeneficiaryAdderror(message:cleanMessage));
-      // emit(BeneficiaryAdderror(message: 'Failed to create beneficiary'));
     }
   }
 }

@@ -24,6 +24,13 @@ class CaptureEnrollImagePage extends StatefulWidget {
   final String ninNumber;
   final int houseHoldCount;
   final String householdAgeGroup;
+  final bool isPrimary;
+  final String county;
+  final String subCounty;
+  final String householdId;
+  final String district;
+  final String region;
+  final String parish;  
 
   const CaptureEnrollImagePage({
     super.key,
@@ -39,7 +46,14 @@ class CaptureEnrollImagePage extends StatefulWidget {
     required this.geoLocation,
     required this.ninNumber,
     required this.houseHoldCount,
-    required this.householdAgeGroup,
+    required this.householdAgeGroup, 
+    required this.householdId, 
+    required this.isPrimary, 
+    required this.county, 
+    required this.subCounty, 
+    required this.district, 
+    required this.region, 
+    required this.parish,
   });
 
   @override
@@ -318,6 +332,13 @@ class _CaptureEnrollImagePageState extends State<CaptureEnrollImagePage>
                                           geoLocation: widget.geoLocation,
                                           ninNumber: widget.ninNumber,
                                           houseHoldCount: widget.houseHoldCount,
+                                          isPrimary: widget.isPrimary,
+                                          county: widget.county,
+                                          householdId: widget.householdId.toString(),
+                                          subCounty: widget.subCounty,
+                                          district: widget.district,
+                                          region: widget.region,
+                                          parish: widget.parish,
                                           householdAgeGroup: widget
                                               .householdAgeGroup
                                               .trim(),
