@@ -55,7 +55,10 @@ class BeneficiarySubmissionFailure extends BeneficiaryActionState {
 
   BeneficiarySubmissionFailure(this.message);
 }
-class VerifyFacialImageSuccessState extends BeneficiaryActionState {}
+class VerifyFacialImageSuccessState extends BeneficiaryActionState {
+  final String message;
+  VerifyFacialImageSuccessState({required this.message});
+}
 
 class VerifyFacialImageFailedState extends BeneficiaryActionState {}
 class MarkFacialImageFailedState extends BeneficiaryActionState {}

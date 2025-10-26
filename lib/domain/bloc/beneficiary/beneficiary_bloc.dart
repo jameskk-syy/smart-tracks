@@ -184,7 +184,7 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
         event.referenceImageBase64,
       );
       if (response.similarity >= 0.3) {
-        emit(VerifyFacialImageSuccessState());
+        emit(VerifyFacialImageSuccessState(message: ""));
       } else {
         emit(VerifyFacialImageFailedState());
       }
@@ -203,7 +203,7 @@ class BeneficiaryBloc extends Bloc<BeneficiaryEvent, BeneficiaryState> {
         projectId: event.projectId,
         idNumber: event.idNumber,
       );
-      emit(VerifyFacialImageSuccessState());
+      emit(VerifyFacialImageSuccessState(message: response.message));
     } catch (e) {
       debugPrint('Attendance error: $e');
       final cleanMessage = e.toString().replaceAll(RegExp(r'Exception:\s*'), '').replaceAll('Error marking attendance: ', '');

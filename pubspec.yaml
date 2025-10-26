@@ -51,6 +51,7 @@ dependencies:
   top_snackbar_flutter: ^3.3.0
   shared_preferences: ^2.2.2
   flutter_icon_snackbar: ^1.2.1
+  flutter_tts: ^4.0.2
   bottom_sheet: ^4.0.4
   http_parser: ^4.0.0
   flutter_platform_alert: ^0.8.0

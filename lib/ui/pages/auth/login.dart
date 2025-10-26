@@ -181,7 +181,7 @@ class _LoginPageState extends State<LoginPage> {
                                                 decoration:
                                                     const InputDecoration(
                                                       hintText:
-                                                          'Enter Username',
+                                                          'Enter email address or  phone number',
                                                       filled: true,
                                                       fillColor: Colors.white,
                                                       border:

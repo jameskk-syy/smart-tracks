@@ -147,13 +147,13 @@ class _ResetPasswordFirstTimeState extends State<ResetPasswordFirstTime> {
                                               keyboardType:
                                                   TextInputType.emailAddress,
                                               decoration: const InputDecoration(
-                                                labelText: 'Email',
+                                                labelText: 'Enter email or phone number',
                                                 border: OutlineInputBorder(),
                                               ),
                                               validator: (value) {
                                                 if (value == null ||
                                                     value.isEmpty) {
-                                                  return 'Please enter your email';
+                                                  return 'Please enter your email or phone number';
                                                 }
                                                 return null;
                                               },

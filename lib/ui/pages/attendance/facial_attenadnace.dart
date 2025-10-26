@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_icon_snackbar/flutter_icon_snackbar.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
@@ -44,6 +45,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
   String alternativeId = "";
   bool _isModelLoaded = false;
   Interpreter? _interpreter;
+  final FlutterTts flutterTts = FlutterTts();
 
   // Alternate Beneficiaries
   bool _useAlternative = false;
@@ -76,7 +78,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
       );
       setState(() => _isModelLoaded = true);
     } catch (e) {
-      debugPrint("❌ Model failed to load: $e");
+      debugPrint("Model failed to load: $e");
     }
   }
 
@@ -96,7 +98,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
       IconSnackBar.show(
         context,
         snackBarType: SnackBarType.fail,
-        label: "❌ No face detected",
+        label: " No face detected",
       );
       return;
     }
@@ -197,7 +199,6 @@ class _FacialAttendanceState extends State<FacialAttendance> {
               idMember = alternativeId;
             });
           }
-          print("✅ Images match with similarity: $idMember");
         _beneficiaryBloc.add(
           MarkAttendanceEvent(
             projectId: widget.projectId,
@@ -306,12 +307,24 @@ class _FacialAttendanceState extends State<FacialAttendance> {
       },
     );
   }
+   Future<void> _speak(String text) async {
+    if (text.isNotEmpty) {
+      await flutterTts.setLanguage("en-US");
+      await flutterTts.setPitch(1.0);
+      await flutterTts.setSpeechRate(0.5);
+      await flutterTts.speak(text);
+    }
+  }
+
+  Future<void> _stop() async {
+    await flutterTts.stop();
+  }
 
   String getLoadStatus() {
-    if (!_isModelLoaded) return "❌ Model not loaded";
-    if (_fetchedImageBase64 == null) return "❌ Fetched image not loaded";
+    if (!_isModelLoaded) return "Model not loaded";
+    if (_fetchedImageBase64 == null) return "Fetched image not loaded";
     if (_capturedImage == null) return "";
-    return "✅ Ready for verification";
+    return "Ready for verification";
   }
 
   @override
@@ -332,21 +345,23 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                 base64Decode(cleaned);
                 setState(() => _fetchedImageBase64 = cleaned);
               } catch (e) {
-                debugPrint("❌ Invalid base64 image: $e");
+                debugPrint("Invalid base64 image: $e");
                 setState(() => _fetchedImageBase64 = null);
               }
             } else {
               setState(() => _fetchedImageBase64 = null);
             }
           } else if (state is BeneficiaryError) {
+            _speak(state.message);
             showTopSnackBar(
               Overlay.of(context),
               CustomSnackBar.error(message: state.message),
             );
           } else if (state is VerifyFacialImageSuccessState) {
+            _speak(state.message);
             showTopSnackBar(
               Overlay.of(context),
-              CustomSnackBar.success(message: "Attendance marked successfully"),
+              CustomSnackBar.success(message: state.message),
             );
           }
         },
@@ -421,7 +436,7 @@ class _FacialAttendanceState extends State<FacialAttendance> {
                         ),
                         const SizedBox(height: 12),
 
-                        // ✅ Checkbox logic updated
+                        //  Checkbox logic updated
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
